@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "ShopEasy API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\":\"admin@shopeasy.com\",\n  \"password\":\"Admin@123\",\n  \"rememberMe\":true\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Admin Stats",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/admin/stats"
+      }
+    },
+    {
+      "name": "Products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?page=1&pageSize=8"
+      }
+    },
+    {
+      "name": "Place COD Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deliveryMethod\":\"standard\",\n  \"paymentMethod\":\"COD\",\n  \"shippingAddress\":{\"fullName\":\"Test Customer\",\"phone\":\"9876543210\",\"line1\":\"1 Main Road\",\"city\":\"Mumbai\",\"state\":\"Maharashtra\",\"postalCode\":\"400001\",\"country\":\"India\"},\n  \"promoCode\":\"\"\n}"
+        },
+        "url": "{{baseUrl}}/orders"
+      }
+    }
+  ]
+}

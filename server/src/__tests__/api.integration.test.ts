@@ -1,0 +1,254 @@
+// @vitest-environment node
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { seedDatabase } from "../../prisma/seed";
+import { createApp } from "../app";
+import { prisma } from "../lib/prisma";
+
+let server: Server;
+let baseUrl: string;
+
+function extractRefreshCookie(res: Response): string {
+  const raw = res.headers.get("set-cookie") ?? "";
+  const match = raw.match(/veloura_rt=([^;]+)/);
+  return match ? `veloura_rt=${match[1]}` : "";
+}
+
+beforeAll(async () => {
+  await seedDatabase();
+  const app = createApp();
+  await new Promise<void>((resolve) => {
+    server = app.listen(0, () => resolve());
+  });
+  const addr = server.address() as AddressInfo;
+  baseUrl = `http://127.0.0.1:${addr.port}/api`;
+});
+
+afterAll(async () => {
+  await new Promise<void>((resolve, reject) => {
+    server.close((err) => (err ? reject(err) : resolve()));
+  });
+  await prisma.$disconnect();
+});
+
+describe("ShopEasy API integration", () => {
+  it("rejects duplicate registration and requires administrator authorization", async () => {
+    const customerEmail = `rbac-${Date.now()}@veloura.com`;
+    const first = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: "RBAC Customer",
+        email: customerEmail,
+        password: "secret123",
+      }),
+    });
+    expect(first.status).toBe(201);
+    const firstBody = (await first.json()) as {
+      accessToken: string;
+      user: { role: string };
+    };
+    expect(firstBody.user.role).toBe("CUSTOMER");
+
+    const duplicate = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: "Duplicate",
+        email: customerEmail,
+        password: "secret123",
+      }),
+    });
+    expect(duplicate.status).toBe(409);
+
+    const forbidden = await fetch(`${baseUrl}/admin/stats`, {
+      headers: { Authorization: `Bearer ${firstBody.accessToken}` },
+    });
+    expect(forbidden.status).toBe(403);
+
+    const adminLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "admin@shopeasy.com",
+        password: "Admin@123",
+        rememberMe: false,
+      }),
+    });
+    expect(adminLogin.status).toBe(200);
+    const adminBody = (await adminLogin.json()) as {
+      accessToken: string;
+      user: { role: string };
+    };
+    expect(adminBody.user.role).toBe("ADMIN");
+
+    const missingOrder = await fetch(
+      `${baseUrl}/admin/orders/unknown-order`,
+      { headers: { Authorization: `Bearer ${adminBody.accessToken}` } },
+    );
+    expect(missingOrder.status).toBe(404);
+    expect(await missingOrder.json()).toMatchObject({
+      message: "Order not found",
+      code: "NOT_FOUND",
+    });
+
+    const stats = await fetch(`${baseUrl}/admin/stats`, {
+      headers: { Authorization: `Bearer ${adminBody.accessToken}` },
+    });
+    expect(stats.status).toBe(200);
+
+    await prisma.user.delete({ where: { email: customerEmail } });
+  });
+  it("supports product filtering, sorting, and single product lookup", async () => {
+    const listRes = await fetch(
+      `${baseUrl}/products?category=Ceramics&sort=price-asc`,
+    );
+    expect(listRes.status).toBe(200);
+    const listBody = (await listRes.json()) as {
+      items: Array<{ category: string; slug: string; price: number }>;
+      total: number;
+    };
+    expect(listBody.total).toBeGreaterThanOrEqual(3);
+    expect(listBody.items.every((p) => p.category === "Ceramics")).toBe(true);
+    expect(listBody.items[0].price).toBeLessThanOrEqual(
+      listBody.items[1].price,
+    );
+
+    const detailRes = await fetch(`${baseUrl}/products/koto-stoneware-carafe`);
+    expect(detailRes.status).toBe(200);
+    const detail = (await detailRes.json()) as { name: string };
+    expect(detail.name).toBe("Koto Stoneware Carafe");
+  });
+
+  it("registers, rotates httpOnly refresh tokens, merges guest cart, and places atomic order", async () => {
+    const uniqueEmail = `test-${Date.now()}@veloura.com`;
+
+    // 1. Register
+    const regRes = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: "Maya Lin",
+        email: uniqueEmail,
+        password: "password123",
+      }),
+    });
+    expect(regRes.status).toBe(201);
+    const cookie = extractRefreshCookie(regRes);
+    expect(cookie).toContain("veloura_rt=");
+
+    // 2. Refresh session (rotates cookie)
+    const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {
+      method: "POST",
+      headers: { Cookie: cookie },
+    });
+    expect(refreshRes.status).toBe(200);
+    const rotatedCookie = extractRefreshCookie(refreshRes);
+    expect(rotatedCookie).not.toBe(cookie);
+
+    // 3. Login with guestItems -> merges into DB cart
+    const loginRes = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: uniqueEmail,
+        password: "password123",
+        guestItems: [{ variantId: "v_mug_sand", quantity: 2 }],
+      }),
+    });
+    expect(loginRes.status).toBe(200);
+    const { accessToken } = (await loginRes.json()) as { accessToken: string };
+
+    // 4. Apply promo code ATELIER10
+    const promoRes = await fetch(`${baseUrl}/cart/promo`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ code: "ATELIER10" }),
+    });
+    expect(promoRes.status).toBe(200);
+    const cartBody = (await promoRes.json()) as {
+      items: Array<{ variantId: string; quantity: number }>;
+      totals: { subtotal: number; discount: number };
+    };
+    expect(cartBody.items).toHaveLength(1);
+    expect(cartBody.totals.subtotal).toBe(136);
+    expect(cartBody.totals.discount).toBe(13.6);
+
+    // 5. Place atomic order -> decrements stock and clears cart
+    const variantBefore = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: "v_mug_sand" },
+    });
+
+    const orderRes = await fetch(`${baseUrl}/account/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        deliveryMethod: "standard",
+        shippingAddress: {
+          fullName: "Maya Lin",
+          phone: "+1 415 555 0199",
+          line1: "100 Market St",
+          city: "San Francisco",
+          state: "CA",
+          postalCode: "94105",
+          country: "United States",
+        },
+        promoCode: "ATELIER10",
+      }),
+    });
+    expect(orderRes.status).toBe(201);
+    const { order } = (await orderRes.json()) as {
+      order: {
+        id: string;
+        status: string;
+        paymentMethod: string;
+        totals: { discount: number };
+      };
+    };
+    expect(order.id).toMatch(/^VLR-/);
+    expect(order.totals.discount).toBe(13.6);
+    expect(order.paymentMethod).toBe("COD");
+    expect(order.status).toBe("PLACED");
+
+    const variantAfter = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: "v_mug_sand" },
+    });
+    expect(variantAfter.stock).toBe(variantBefore.stock - 2);
+
+    const cancelRes = await fetch(
+      `${baseUrl}/account/orders/${encodeURIComponent(order.id)}/cancel`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+    expect(cancelRes.status).toBe(200);
+    const repeatedCancelRes = await fetch(
+      `${baseUrl}/account/orders/${encodeURIComponent(order.id)}/cancel`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+    expect(repeatedCancelRes.status).toBe(409);
+
+    const restoredVariant = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: "v_mug_sand" },
+    });
+    expect(restoredVariant.stock).toBe(variantBefore.stock);
+
+    // Restore stock & clean up test user
+    await prisma.productVariant.update({
+      where: { id: "v_mug_sand" },
+      data: { stock: variantBefore.stock },
+    });
+    await prisma.user.delete({ where: { email: uniqueEmail } });
+  });
+});
