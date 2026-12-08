@@ -121,7 +121,7 @@ export function ProductDetailPage() {
   const accordionItems = [
     {
       id: "materials",
-      title: "Materials & Provenance",
+      title: "Materials & details",
       content: product.materials,
     },
     {
@@ -131,7 +131,7 @@ export function ProductDetailPage() {
     },
     {
       id: "shipping",
-      title: "Shipping & 30-Day Trial",
+      title: "Shipping information",
       content: product.shippingNote,
     },
   ];
@@ -149,7 +149,7 @@ export function ProductDetailPage() {
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         {/* Left: Multi-angle Gallery */}
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-surface-muted">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-surface-muted">
             <div
               className="aspect-square touch-pan-y"
               onTouchStart={(event) => {
@@ -195,7 +195,7 @@ export function ProductDetailPage() {
                 aria-label={`View image ${idx + 1}: ${image.alt}`}
                 aria-pressed={imageIndex === idx}
                 className={cn(
-                  "aspect-[4/3] overflow-hidden rounded-xl border transition-all cursor-pointer",
+                  "aspect-[4/3] overflow-hidden rounded-md border transition-all cursor-pointer",
                   imageIndex === idx
                     ? "border-ink ring-1 ring-ink"
                     : "border-border opacity-75 hover:opacity-100",

@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Figtree", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Figtree", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  --color-canvas: #faf8f5;
+  --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-muted: #f3efe9;
-  --color-ink: #171513;
-  --color-ink-muted: #6b645c;
-  --color-ink-subtle: #968e84;
-  --color-border: #e6e0d8;
-  --color-border-strong: #cfc6ba;
-  --color-accent: #9c563f;
-  --color-accent-hover: #834430;
-  --color-accent-soft: #f5eae6;
+  --color-surface-muted: #f4f0ea;
+  --color-ink: #072835;
+  --color-ink-muted: #665f58;
+  --color-ink-subtle: #7c7368;
+  --color-border: #e5e7eb;
+  --color-border-strong: #c9cdd2;
+  --color-accent: #670010;
+  --color-accent-hover: #780000;
+  --color-accent-soft: #f9f2ea;
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
   --color-success: #1f6f4a;

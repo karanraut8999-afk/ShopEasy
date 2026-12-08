@@ -24,7 +24,6 @@ export const ProductCard = memo(function ProductCard({
   onQuickView,
 }: ProductCardProps) {
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
 
   const { addItem, openDrawer } = useCartActions();
   const { productIds } = useWishlistState();
@@ -38,15 +37,10 @@ export const ProductCard = memo(function ProductCard({
 
   // Prefetch PDP data on hover so navigation feels instantaneous
   const handleMouseEnter = useCallback(() => {
-    setIsHovered(true);
     queryCache.prefetch(`product:${product.slug}`, () =>
       catalogService.getProductBySlug(product.slug),
     );
   }, [product.slug]);
-
-  const handleMouseLeave = useCallback(() => {
-    setIsHovered(false);
-  }, []);
 
   const handleQuickAdd = useCallback(
     (e: MouseEvent) => {
@@ -81,20 +75,19 @@ export const ProductCard = memo(function ProductCard({
   return (
     <article
       onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
       className="group flex flex-col"
     >
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-muted">
+      <div className="relative overflow-hidden rounded-lg border border-border bg-surface-muted">
         <Link
           to={`/product/${product.slug}`}
           className="block aspect-[4/5] w-full overflow-hidden"
         >
           <ProductVisual
             artwork={product.artwork}
-            image={product.images?.[isHovered ? 1 : 0] ?? product.images?.[0]}
+            image={product.images?.[0]}
             accentHex={activeVariant.colorHex}
             backdrop={product.backdrop}
-            angle={isHovered ? "detail" : "front"}
+            className="transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </Link>
 
@@ -133,7 +126,7 @@ export const ProductCard = memo(function ProductCard({
             type="button"
             disabled={outOfStock}
             onClick={handleQuickAdd}
-            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink/95 px-3 text-xs font-medium text-canvas backdrop-blur-xs transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:bg-ink/40 cursor-pointer"
+            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-3 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {outOfStock ? "Out of stock" : "Quick add"}
@@ -147,7 +140,7 @@ export const ProductCard = memo(function ProductCard({
                 onQuickView(product);
               }}
               aria-label={`Quick view ${product.name}`}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface/95 text-ink backdrop-blur-xs hover:bg-surface cursor-pointer"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:border-accent/40 cursor-pointer"
             >
               <Eye className="h-4 w-4" aria-hidden="true" />
             </button>

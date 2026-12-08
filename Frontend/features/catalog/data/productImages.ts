@@ -2,7 +2,7 @@ import type { ProductCategory, ProductImage } from "../types/product.types";
 
 const IMAGE_SETS: Record<ProductCategory, readonly Omit<ProductImage, "id" | "position">[]> = {
   Ceramics: [
-    { src: "/images/products/ceramics-01.png", alt: "Earth-toned handmade ceramic vase" },
+    { src: "/images/products/ceramics-01.png", alt: "Sculpted earthenware vessel in warm window light" },
     { src: "/images/products/ceramics-02.png", alt: "Hand-thrown ceramic bowl" },
     { src: "/images/products/ceramics-03.png", alt: "Blue and white ceramic teapot" },
   ],
