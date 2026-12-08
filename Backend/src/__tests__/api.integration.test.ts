@@ -289,14 +289,38 @@ describe("ShopEasy API integration", () => {
     });
     expect(variantAfter.stock).toBe(variantBefore.stock - 2);
 
-    const cancelRes = await fetch(
-      `${baseUrl}/account/orders/${encodeURIComponent(order.id)}/cancel`,
-      {
+    const cancelUrl = `${baseUrl}/account/orders/${encodeURIComponent(order.id)}/cancel`;
+    const adminLoginRes = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "admin@shopeasy.com",
+        password: "Admin@123",
+      }),
+    });
+    expect(adminLoginRes.status).toBe(200);
+    const { accessToken: adminAccessToken } = (await adminLoginRes.json()) as {
+      accessToken: string;
+    };
+
+    const cancellationRequests = await Promise.all([
+      fetch(cancelUrl, {
         method: "POST",
         headers: { Authorization: `Bearer ${accessToken}` },
-      },
-    );
-    expect(cancelRes.status).toBe(200);
+      }),
+      fetch(`${baseUrl}/admin/orders/${encodeURIComponent(order.id)}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminAccessToken}`,
+        },
+        body: JSON.stringify({ status: "CANCELLED" }),
+      }),
+    ]);
+    expect(cancellationRequests.map((response) => response.status).sort()).toEqual([
+      200,
+      409,
+    ]);
     const repeatedCancelRes = await fetch(
       `${baseUrl}/account/orders/${encodeURIComponent(order.id)}/cancel`,
       {

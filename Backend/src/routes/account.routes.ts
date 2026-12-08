@@ -5,6 +5,7 @@ import {
   type CartLineItem,
 } from "../../../Frontend/features/cart/utils/cartMath";
 import { AppError } from "../lib/errors";
+import { cancelOrderAndRestoreStock } from "../lib/cancelOrder";
 import { prisma } from "../lib/prisma";
 import { addressSchema, checkoutSchema } from "../lib/schemas";
 import { authGuard } from "../middleware/authGuard";
@@ -239,27 +240,9 @@ accountRouter.post("/orders/:id/cancel", async (req, res) => {
       "CANCELLATION_NOT_ALLOWED",
     );
   }
-  if (order.stockRestored) {
-    throw new AppError("Order is already cancelled", 409, "ORDER_CANCELLED");
-  }
-
-  const cancelled = await prisma.$transaction(async (tx) => {
-    for (const item of order.items) {
-      await tx.productVariant.update({
-        where: { id: item.variantId },
-        data: { stock: { increment: item.quantity } },
-      });
-    }
-    return tx.order.update({
-      where: { id: order.id },
-      data: {
-        status: "CANCELLED",
-        cancelledAt: new Date(),
-        stockRestored: true,
-      },
-      include: { items: true },
-    });
-  });
+  const cancelled = await prisma.$transaction((tx) =>
+    cancelOrderAndRestoreStock(tx, order.id),
+  );
   res.json({ order: serializeOrder(cancelled) });
 });
 

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { AppError } from "../lib/errors";
+import { cancelOrderAndRestoreStock } from "../lib/cancelOrder";
 import { prisma } from "../lib/prisma";
 import { orderStatusSchema } from "../lib/schemas";
 import { adminOnly } from "../middleware/adminOnly";
@@ -152,34 +153,25 @@ adminRouter.patch(
       );
     }
 
-    if (req.body.status === "CANCELLED" && resolved.stockRestored) {
-      throw new AppError("Order is already cancelled", 409, "ORDER_CANCELLED");
-    }
-
     const updated = await prisma.$transaction(async (tx) => {
-      if (req.body.status === "CANCELLED" && !resolved.stockRestored) {
-        const items = await tx.orderItem.findMany({
-          where: { orderId: resolved.id },
-        });
-        for (const item of items) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: { stock: { increment: item.quantity } },
-          });
-        }
+      if (req.body.status === "CANCELLED") {
+        const order = await cancelOrderAndRestoreStock(tx, resolved.id);
+        return { id: order.id, orderNumber: order.orderNumber, status: order.status };
       }
 
-      return tx.order.update({
-        where: { id: resolved.id },
-        data:
-          req.body.status === "CANCELLED"
-            ? {
-                status: "CANCELLED",
-                cancelledAt: new Date(),
-                stockRestored: true,
-              }
-            : { status: req.body.status },
+      const changed = await tx.order.updateMany({
+        where: { id: resolved.id, status: resolved.status },
+        data: { status: req.body.status },
       });
+      if (changed.count !== 1) {
+        throw new AppError(
+          "Order status changed before this update could be applied.",
+          409,
+          "ORDER_STATUS_CHANGED",
+        );
+      }
+
+      return tx.order.findUniqueOrThrow({ where: { id: resolved.id } });
     });
 
     res.json({ order: { id: updated.orderNumber, status: updated.status } });
