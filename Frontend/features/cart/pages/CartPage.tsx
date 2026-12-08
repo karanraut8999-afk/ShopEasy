@@ -5,7 +5,10 @@ import { Button, Input, QuantityStepper, useToast } from "@/components/ui";
 import { ProductVisual } from "@/features/catalog/components/ProductVisual";
 import type { ArtworkKind } from "@/features/catalog/types/product.types";
 import { useCartActions, useCartState } from "../context/CartContext";
-import { FREE_SHIPPING_THRESHOLD, formatCurrency } from "../utils/cartMath";
+import {
+  FREE_SHIPPING_THRESHOLD_PAISE,
+  formatCurrency,
+} from "../utils/cartMath";
 
 export function CartPage() {
   const { items, promoCode, totals } = useCartState();
@@ -80,7 +83,7 @@ export function CartPage() {
                   </span>
                 )}
                 <span className="text-ink-subtle tabular-nums">
-                  {formatCurrency(FREE_SHIPPING_THRESHOLD)}
+                  {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)}
                 </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
@@ -201,12 +204,6 @@ export function CartPage() {
                   {totals.shipping === 0
                     ? "Complimentary"
                     : formatCurrency(totals.shipping)}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-ink-muted">Estimated Tax (8%)</dt>
-                <dd className="tabular-nums text-ink">
-                  {formatCurrency(totals.tax)}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-base font-semibold">

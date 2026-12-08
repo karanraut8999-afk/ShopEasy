@@ -5,7 +5,10 @@ import { Button, Drawer, QuantityStepper } from "@/components/ui";
 import { ProductVisual } from "@/features/catalog/components/ProductVisual";
 import type { ArtworkKind } from "@/features/catalog/types/product.types";
 import { useCartActions, useCartState } from "../context/CartContext";
-import { FREE_SHIPPING_THRESHOLD, formatCurrency } from "../utils/cartMath";
+import {
+  FREE_SHIPPING_THRESHOLD_PAISE,
+  formatCurrency,
+} from "../utils/cartMath";
 
 export const CartDrawer = memo(function CartDrawer() {
   const navigate = useNavigate();
@@ -100,7 +103,7 @@ export const CartDrawer = memo(function CartDrawer() {
                 </span>
               )}
               <span className="tabular-nums text-ink-subtle">
-                {formatCurrency(FREE_SHIPPING_THRESHOLD)}
+                {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)}
               </span>
             </div>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">

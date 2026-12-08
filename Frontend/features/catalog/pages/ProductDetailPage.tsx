@@ -18,7 +18,10 @@ import {
 } from "@/components/ui";
 import { useQuery } from "@/hooks";
 import { useCartActions } from "@/features/cart/context/CartContext";
-import { formatCurrency } from "@/features/cart/utils/cartMath";
+import {
+  FREE_SHIPPING_THRESHOLD_PAISE,
+  formatCurrency,
+} from "@/features/cart/utils/cartMath";
 import {
   useWishlistActions,
   useWishlistState,
@@ -312,7 +315,7 @@ export function ProductDetailPage() {
               className="h-4 w-4 shrink-0 text-success"
               aria-hidden="true"
             />
-            Complimentary carbon-neutral express shipping over $150.
+            Complimentary express shipping on orders over {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)}.
           </div>
 
           <Accordion items={accordionItems} defaultOpenId="materials" />

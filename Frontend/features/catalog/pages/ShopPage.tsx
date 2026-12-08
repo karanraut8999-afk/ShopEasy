@@ -38,9 +38,9 @@ const SORT_OPTIONS = [
 
 const PRICE_CAPS = [
   { value: "", label: "All prices" },
-  { value: "100", label: "Under $100" },
-  { value: "200", label: "Under $200" },
-  { value: "350", label: "Under $350" },
+  { value: "1000", label: "Under ₹1,000" },
+  { value: "2500", label: "Under ₹2,500" },
+  { value: "5000", label: "Under ₹5,000" },
 ] as const;
 
 export function ShopPage() {

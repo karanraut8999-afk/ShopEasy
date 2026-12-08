@@ -17,6 +17,7 @@ export interface ProductVariant {
   name: string;
   colorHex: string;
   sku: string;
+  /** Price in integer paise. */
   price: number;
   stock: number;
 }
@@ -39,7 +40,9 @@ export interface Product {
   category: ProductCategory;
   artwork: ArtworkKind;
   backdrop: string;
+  /** Price in integer paise. */
   price: number;
+  /** Compare-at price in integer paise. */
   compareAtPrice?: number;
   badge?: "New" | "Bestseller" | "Limited";
   rating: number;
@@ -60,6 +63,7 @@ export interface ProductQueryParams {
   search?: string;
   sort?: ProductSort;
   inStockOnly?: boolean;
+  /** Maximum price in rupees, converted to paise by the API. */
   maxPrice?: number;
   page?: number;
   pageSize?: number;

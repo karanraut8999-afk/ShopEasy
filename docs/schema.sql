@@ -1,4 +1,5 @@
 -- ShopEasy SQLite schema. This representation mirrors Backend/prisma/schema.prisma.
+-- Monetary values are integer paise in application code; taxes are outside the MVP scope.
 CREATE TABLE
   IF NOT EXISTS "User" (
     "id" TEXT PRIMARY KEY,

@@ -52,7 +52,9 @@ model Product {
   categoryId     String
   artwork        String
   backdrop       String
+  /// Price in integer paise.
   price          Float
+  /// Compare-at price in integer paise.
   compareAtPrice Float?
   badge          String?
   rating         Float            @default(5.0)
@@ -79,6 +81,7 @@ model ProductVariant {
   name      String
   colorHex  String
   sku       String     @unique
+  /// Price in integer paise.
   price     Float
   stock     Int
   cartItems CartItem[]
@@ -152,6 +155,7 @@ model Order {
   shippingState      String
   shippingPostalCode String
   shippingCountry    String
+  /// Monetary amounts in integer paise.
   subtotal           Float
   discount           Float
   shippingFee        Float
@@ -175,6 +179,7 @@ model OrderItem {
   colorHex    String
   artwork     String
   backdrop    String
+  /// Unit price in integer paise.
   unitPrice   Float
   quantity    Int
   order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)

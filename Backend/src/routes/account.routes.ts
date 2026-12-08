@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   calculateCartTotals,
+  EXPRESS_SHIPPING_FEE_PAISE,
   type CartLineItem,
 } from "../../../Frontend/features/cart/utils/cartMath";
 import { AppError } from "../lib/errors";
@@ -322,7 +323,8 @@ accountRouter.post(
       }
 
       const activePromo = cart.promoCode || promoCode || "";
-      const shippingOverride = deliveryMethod === "express" ? 24 : undefined;
+      const shippingOverride =
+        deliveryMethod === "express" ? EXPRESS_SHIPPING_FEE_PAISE : undefined;
       const totals = calculateCartTotals(
         verifiedItems,
         activePromo,

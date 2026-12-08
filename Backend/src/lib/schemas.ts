@@ -70,7 +70,7 @@ export const catalogQuerySchema = z.object({
     .enum(["true", "false", "1", "0"])
     .optional()
     .transform((v) => v === "true" || v === "1"),
-  maxPrice: z.coerce.number().positive().optional(),
+  maxPrice: z.coerce.number().positive().transform((rupees) => Math.round(rupees * 100)).optional(),
   page: z.coerce.number().int().positive().optional().default(1),
   pageSize: z.coerce.number().int().min(1).max(48).optional().default(8),
 });
@@ -135,7 +135,7 @@ export const productVariantInputSchema = z.object({
     .trim()
     .regex(/^#[0-9A-Fa-f]{6}$/),
   sku: z.string().trim().min(1).max(80),
-  price: z.number().finite().nonnegative(),
+  price: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   stock: z.number().int().nonnegative().max(100000),
 });
 
@@ -150,8 +150,8 @@ export const productCreateSchema = z.object({
   categoryId: z.string().trim().min(1),
   artwork: z.string().trim().min(1).max(240),
   backdrop: z.string().trim().min(1).max(240),
-  price: z.number().finite().nonnegative(),
-  compareAtPrice: z.number().finite().nonnegative().nullable().optional(),
+  price: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  compareAtPrice: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).nullable().optional(),
   badge: z.string().trim().max(40).nullable().optional(),
   description: z.string().trim().min(1).max(5000),
   materials: z.string().trim().min(1).max(500),

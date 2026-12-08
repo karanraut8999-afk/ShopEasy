@@ -12,6 +12,10 @@ import {
 } from "@/features/cart/context/CartContext";
 import { useWishlistState } from "@/features/wishlist/context/WishlistContext";
 import { cn } from "@/utils/cn";
+import {
+  FREE_SHIPPING_THRESHOLD_PAISE,
+  formatCurrency,
+} from "@/features/cart/utils/cartMath";
 import { BrandMark } from "./BrandMark";
 
 const NAV_LINKS = [
@@ -48,7 +52,7 @@ export const Navbar = memo(function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-canvas/90 backdrop-blur-md">
       {/* Announcement strip */}
       <div className="bg-ink px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.14em] text-canvas uppercase">
-        Complimentary express shipping over $150 · Code ATELIER10 for 10% off
+        Complimentary express shipping over {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)} · Code ATELIER10 for 10% off
       </div>
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">

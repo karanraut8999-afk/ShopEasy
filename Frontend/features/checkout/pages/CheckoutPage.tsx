@@ -21,6 +21,8 @@ import {
 } from "@/features/cart/context/CartContext";
 import {
   calculateCartTotals,
+  EXPRESS_SHIPPING_FEE_PAISE,
+  STANDARD_SHIPPING_FEE_PAISE,
   formatCurrency,
 } from "@/features/cart/utils/cartMath";
 import { ProductVisual } from "@/features/catalog/components/ProductVisual";
@@ -112,7 +114,8 @@ export function CheckoutPage() {
   });
 
   const liveTotals = useMemo(() => {
-    const shippingOverride = deliveryMethod === "express" ? 24 : undefined;
+    const shippingOverride =
+      deliveryMethod === "express" ? EXPRESS_SHIPPING_FEE_PAISE : undefined;
     return calculateCartTotals(items, promoCode, shippingOverride);
   }, [deliveryMethod, items, promoCode]);
 
@@ -357,7 +360,7 @@ export function CheckoutPage() {
                   <Badge tone="neutral">
                     {calculateCartTotals(items, promoCode).shipping === 0
                       ? "Free"
-                      : "$14"}
+                      : formatCurrency(STANDARD_SHIPPING_FEE_PAISE)}
                   </Badge>
                 </button>
 
@@ -379,7 +382,9 @@ export function CheckoutPage() {
                       1–2 business days with signature protection
                     </p>
                   </div>
-                  <Badge tone="accent">$24</Badge>
+                  <Badge tone="accent">
+                    {formatCurrency(EXPRESS_SHIPPING_FEE_PAISE)}
+                  </Badge>
                 </button>
               </div>
 
@@ -496,12 +501,6 @@ export function CheckoutPage() {
                   {liveTotals.shipping === 0
                     ? "Complimentary"
                     : formatCurrency(liveTotals.shipping)}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-ink-muted">Estimated Tax</dt>
-                <dd className="tabular-nums">
-                  {formatCurrency(liveTotals.tax)}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-base font-semibold">

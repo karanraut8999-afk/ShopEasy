@@ -15,6 +15,7 @@ import type {
   ProductVariant,
 } from "@/features/catalog/types/product.types";
 import { commerceService } from "@/services/commerce.service";
+import { migrateLegacyCartItems } from "../utils/cartStorage";
 import {
   calculateCartTotals,
   validatePromoCode,
@@ -47,7 +48,8 @@ interface CartActionsValue {
 const CartStateContext = createContext<CartStateValue | null>(null);
 const CartActionsContext = createContext<CartActionsValue | null>(null);
 
-const CART_STORAGE_KEY = "veloura.cart.items";
+const LEGACY_CART_STORAGE_KEY = "veloura.cart.items";
+const CART_STORAGE_KEY = "shopeasy.cart.items.paise.v1";
 const PROMO_STORAGE_KEY = "veloura.cart.promo";
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -61,6 +63,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     "",
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [cartReady, setCartReady] = useState(false);
 
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -69,9 +72,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const authRef = useRef(isAuthenticated);
   authRef.current = isAuthenticated;
 
+  useEffect(() => {
+    try {
+      const legacyRaw = window.localStorage.getItem(LEGACY_CART_STORAGE_KEY);
+      if (legacyRaw) {
+        const migrated = migrateLegacyCartItems(JSON.parse(legacyRaw) as unknown);
+        if (itemsRef.current.length === 0 && migrated.length > 0) {
+          setItems(migrated);
+        }
+        window.localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+      }
+    } catch {
+      window.localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+    } finally {
+      setCartReady(true);
+    }
+  }, [setItems]);
+
   // Automatically merge guest localStorage cart into server cart upon login/session restore
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !cartReady) return;
 
     let cancelled = false;
     const guestItems = itemsRef.current;
@@ -103,7 +123,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, setItems, setPromoCode]);
+  }, [cartReady, isAuthenticated, setItems, setPromoCode]);
 
   const addItem = useCallback(
     (product: Product, variant: ProductVariant, quantity = 1) => {

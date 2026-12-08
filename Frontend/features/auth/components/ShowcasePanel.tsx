@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { ArrowUpRight, PackageCheck, Sparkles, Truck } from "lucide-react";
 import { BrandMark } from "@/components/layout";
+import { formatCurrency } from "@/features/cart/utils/cartMath";
 
 const MEMBER_PERKS = [
   {
@@ -119,7 +120,7 @@ export const ShowcasePanel = memo(function ShowcasePanel() {
 
             <div className="hidden text-right sm:block">
               <span className="block text-sm font-semibold text-white">
-                $128
+                {formatCurrency(149_900)}
               </span>
               <span className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-white/60">
                 In stock <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

@@ -109,16 +109,28 @@ describe("ShopEasy API integration", () => {
       items: Array<{ category: string; slug: string; price: number }>;
       total: number;
     };
-    expect(listBody.total).toBeGreaterThanOrEqual(3);
+    expect(listBody.total).toBe(5);
     expect(listBody.items.every((p) => p.category === "Ceramics")).toBe(true);
+    expect(listBody.items[0].price).toBe(79_900);
+    expect(Number.isSafeInteger(listBody.items[0].price)).toBe(true);
     expect(listBody.items[0].price).toBeLessThanOrEqual(
       listBody.items[1].price,
     );
 
+    const rupeeFilterRes = await fetch(
+      `${baseUrl}/products?category=Objects&maxPrice=1000`,
+    );
+    expect(rupeeFilterRes.status).toBe(200);
+    const rupeeFiltered = (await rupeeFilterRes.json()) as {
+      items: Array<{ price: number }>;
+    };
+    expect(rupeeFiltered.items.every((item) => item.price <= 100_000)).toBe(true);
+
     const detailRes = await fetch(`${baseUrl}/products/koto-stoneware-carafe`);
     expect(detailRes.status).toBe(200);
-    const detail = (await detailRes.json()) as { name: string };
+    const detail = (await detailRes.json()) as { name: string; price: number };
     expect(detail.name).toBe("Koto Stoneware Carafe");
+    expect(detail.price).toBe(149_900);
   });
 
   it("registers, rotates httpOnly refresh tokens, merges guest cart, and places atomic order", async () => {
@@ -175,8 +187,8 @@ describe("ShopEasy API integration", () => {
       totals: { subtotal: number; discount: number };
     };
     expect(cartBody.items).toHaveLength(1);
-    expect(cartBody.totals.subtotal).toBe(136);
-    expect(cartBody.totals.discount).toBe(13.6);
+    expect(cartBody.totals.subtotal).toBe(159_800);
+    expect(cartBody.totals.discount).toBe(15_980);
 
     // 5. Place atomic order -> decrements stock and clears cart
     const variantBefore = await prisma.productVariant.findUniqueOrThrow({
@@ -209,11 +221,21 @@ describe("ShopEasy API integration", () => {
         id: string;
         status: string;
         paymentMethod: string;
-        totals: { discount: number };
+        totals: {
+          discount: number;
+          subtotal: number;
+          shipping: number;
+          tax: number;
+          total: number;
+        };
       };
     };
     expect(order.id).toMatch(/^VLR-/);
-    expect(order.totals.discount).toBe(13.6);
+    expect(order.totals.discount).toBe(15_980);
+    expect(order.totals.subtotal).toBe(159_800);
+    expect(order.totals.shipping).toBe(9_900);
+    expect(order.totals.tax).toBe(0);
+    expect(order.totals.total).toBe(153_720);
     expect(order.paymentMethod).toBe("COD");
     expect(order.status).toBe("PLACED");
 

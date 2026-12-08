@@ -7,6 +7,7 @@ export interface CartLineItem {
   variantId: string;
   variantName: string;
   colorHex: string;
+  /** Unit price in integer paise. */
   price: number;
   maxStock: number;
   quantity: number;
@@ -14,6 +15,7 @@ export interface CartLineItem {
 
 export interface CartTotals {
   itemCount: number;
+  /** All monetary totals are integer paise. */
   subtotal: number;
   discount: number;
   shipping: number;
@@ -23,9 +25,10 @@ export interface CartTotals {
   freeShippingProgress: number;
 }
 
-export const FREE_SHIPPING_THRESHOLD = 150;
-export const STANDARD_SHIPPING_FEE = 14;
-export const TAX_RATE = 0.08;
+export const PAISE_PER_RUPEE = 100;
+export const FREE_SHIPPING_THRESHOLD_PAISE = 150_000;
+export const STANDARD_SHIPPING_FEE_PAISE = 9_900;
+export const EXPRESS_SHIPPING_FEE_PAISE = 24_900;
 
 const PROMO_CODES: Record<string, number> = {
   ATELIER10: 0.1,
@@ -47,12 +50,15 @@ export function calculateCartTotals(
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
+    if (!Number.isSafeInteger(item.price) || item.price < 0) {
+      throw new RangeError("Cart prices must be non-negative integer paise.");
+    }
     itemCount += item.quantity;
     subtotal += item.price * item.quantity;
   }
 
   const discountRate = validatePromoCode(promoCode);
-  const discount = roundCurrency(subtotal * discountRate);
+  const discount = Math.round(subtotal * discountRate);
   const discountedSubtotal = Math.max(0, subtotal - discount);
 
   const shipping =
@@ -60,25 +66,26 @@ export function calculateCartTotals(
       ? 0
       : shippingOverride !== undefined
         ? shippingOverride
-        : discountedSubtotal >= FREE_SHIPPING_THRESHOLD
+        : discountedSubtotal >= FREE_SHIPPING_THRESHOLD_PAISE
           ? 0
-          : STANDARD_SHIPPING_FEE;
+          : STANDARD_SHIPPING_FEE_PAISE;
 
-  const tax = roundCurrency(discountedSubtotal * TAX_RATE);
-  const total = roundCurrency(discountedSubtotal + shipping + tax);
+  // Taxes are excluded from this MVP scope; retain a zero-valued API field.
+  const tax = 0;
+  const total = discountedSubtotal + shipping + tax;
 
   const freeShippingRemaining = Math.max(
     0,
-    roundCurrency(FREE_SHIPPING_THRESHOLD - discountedSubtotal),
+    FREE_SHIPPING_THRESHOLD_PAISE - discountedSubtotal,
   );
   const freeShippingProgress = Math.min(
     100,
-    Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100),
+    Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD_PAISE) * 100),
   );
 
   return {
     itemCount,
-    subtotal: roundCurrency(subtotal),
+    subtotal,
     discount,
     shipping,
     tax,
@@ -89,14 +96,28 @@ export function calculateCartTotals(
 }
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
+  if (!Number.isSafeInteger(amount)) {
+    throw new RangeError("Currency amounts must be integer paise.");
+  }
+
+  const rupees = amount / PAISE_PER_RUPEE;
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
-    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    currency: "INR",
+    minimumFractionDigits: amount % PAISE_PER_RUPEE === 0 ? 0 : 2,
     maximumFractionDigits: 2,
-  }).format(amount);
+  }).format(rupees);
 }
 
-function roundCurrency(value: number): number {
-  return Math.round(value * 100) / 100;
+export function rupeesToPaise(amountRupees: number): number {
+  if (!Number.isFinite(amountRupees) || amountRupees < 0) {
+    throw new RangeError("Rupee amounts must be finite and non-negative.");
+  }
+
+  const amountPaise = Math.round(amountRupees * PAISE_PER_RUPEE);
+  if (!Number.isSafeInteger(amountPaise)) {
+    throw new RangeError("Rupee amount is outside the supported range.");
+  }
+
+  return amountPaise;
 }

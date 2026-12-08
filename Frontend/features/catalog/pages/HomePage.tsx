@@ -7,6 +7,10 @@ import type { Product, ProductCategory } from "../types/product.types";
 import { ProductCard } from "../components/ProductCard";
 import { ProductVisual } from "../components/ProductVisual";
 import { QuickViewModal } from "../components/QuickViewModal";
+import {
+  FREE_SHIPPING_THRESHOLD_PAISE,
+  formatCurrency,
+} from "@/features/cart/utils/cartMath";
 
 const COLLECTION_CARDS: ReadonlyArray<{
   category: ProductCategory;
@@ -134,7 +138,9 @@ export function HomePage() {
                     Koto Stoneware Carafe
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-white">$128</span>
+                <span className="text-sm font-semibold text-white">
+                  {formatCurrency(149_900)}
+                </span>
               </div>
             </Link>
           </div>
@@ -151,7 +157,9 @@ export function HomePage() {
             />
             <span className="text-ink-muted">
               Free express shipping on orders over{" "}
-              <strong className="text-ink">$150</strong>
+              <strong className="text-ink">
+                {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)}
+              </strong>
             </span>
           </div>
           <div className="flex items-center gap-3 text-sm">

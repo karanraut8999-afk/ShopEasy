@@ -5,7 +5,11 @@ import {
   type AdminCategory,
   type AdminProduct,
 } from "@/services/admin.service";
-import { formatCurrency } from "@/features/cart/utils/cartMath";
+import {
+  formatCurrency,
+  PAISE_PER_RUPEE,
+  rupeesToPaise,
+} from "@/features/cart/utils/cartMath";
 
 interface ProductForm {
   name: string;
@@ -65,7 +69,7 @@ export function AdminProductsPage() {
       slug: product.slug,
       subtitle: product.subtitle,
       categoryId: product.categoryId,
-      price: String(product.price),
+      price: String(product.price / PAISE_PER_RUPEE),
       stock: String(stock),
       isActive: product.isActive !== false,
     });
@@ -73,13 +77,16 @@ export function AdminProductsPage() {
   };
 
   const save = async () => {
-    const price = Number(form.price);
+    const priceRupees = Number(form.price);
+    const price = Number.isFinite(priceRupees)
+      ? rupeesToPaise(priceRupees)
+      : Number.NaN;
     const stock = Number(form.stock);
     if (
       !form.name.trim() ||
       !form.slug.trim() ||
       !form.categoryId ||
-      price < 0 ||
+      !Number.isSafeInteger(price) ||
       stock < 0
     ) {
       notify({ tone: "error", title: "Please enter valid product details" });
@@ -245,7 +252,7 @@ export function AdminProductsPage() {
             }
           />
           <Input
-            label="Price"
+            label="Price (₹)"
             type="number"
             value={form.price}
             onChange={(event) =>
