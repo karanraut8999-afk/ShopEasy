@@ -8,6 +8,7 @@ const srcPath = decodeURIComponent(
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  publicDir: "Frontend/public",
   resolve: {
     alias: {
       "@": srcPath,

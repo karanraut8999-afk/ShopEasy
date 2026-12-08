@@ -80,18 +80,18 @@ export function HomePage() {
           }}
         />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
-          <div className="lg:col-span-7 animate-fade-slide-up">
+        <div className="relative mx-auto grid w-full min-w-0 max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="w-full min-w-0 animate-fade-slide-up lg:col-span-7">
             <Badge
               tone="accent"
               className="border-white/15 bg-white/10 text-[#f0c7b4]"
             >
               Bharat ki Karigari
             </Badge>
-            <h1 className="mt-5 font-display text-5xl font-medium leading-[1.04] tracking-tight text-white sm:text-6xl">
+            <h1 className="mt-5 break-words font-display text-3xl font-medium leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
               रोज़मर्रा के घर में, भारत की ख़ास छुअन।
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75">
+            <p className="mt-5 min-w-0 max-w-xl text-base leading-relaxed text-white/75">
               मिट्टी के बर्तन, पीतल की रोशनी और हाथ से बुने कपड़े—भारतीय शिल्प
               से प्रेरित, आपके रोज़ के सुकून के लिए।
             </p>
@@ -118,10 +118,10 @@ export function HomePage() {
           </div>
 
           {/* Hero showcase card */}
-          <div className="lg:col-span-5">
+          <div className="w-full min-w-0 lg:col-span-5">
             <Link
               to="/product/koto-stoneware-carafe"
-              className="group block overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
+              className="group block w-full min-w-0 overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
             >
               <div className="aspect-[4/4] overflow-hidden rounded-2xl">
                 <ProductVisual

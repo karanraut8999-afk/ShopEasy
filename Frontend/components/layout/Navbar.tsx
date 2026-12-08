@@ -51,7 +51,7 @@ export const Navbar = memo(function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-canvas/90 backdrop-blur-md">
       {/* Announcement strip */}
-      <div className="bg-ink px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.14em] text-canvas uppercase">
+      <div className="bg-ink px-3 py-1.5 text-center text-[9px] font-medium leading-relaxed tracking-[0.08em] text-canvas uppercase sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
         Desh bhar mein {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)} se upar muft express delivery · Ghar ki kala, roz ke liye
       </div>
 

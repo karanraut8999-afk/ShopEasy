@@ -56,7 +56,7 @@ export const Footer = memo(function Footer() {
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 care@shopeasy.in
               </a>
-              <p className="inline-flex items-center gap-2 pt-1">
+              <p className="flex items-center gap-2 pt-1">
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 Helpline: <span className="font-semibold text-ink">1123xxxx</span>
               </p>
