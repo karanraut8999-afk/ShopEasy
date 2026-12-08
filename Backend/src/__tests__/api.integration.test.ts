@@ -141,7 +141,7 @@ describe("ShopEasy API integration", () => {
       price: number;
       images: Array<{ src: string }>;
     };
-    expect(detail.name).toBe("Koto Stoneware Carafe");
+    expect(detail.name).toBe("Kashi Surahi");
     expect(detail.price).toBe(149_900);
     expect(detail.images).toHaveLength(3);
   });

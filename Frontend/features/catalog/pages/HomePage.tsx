@@ -22,32 +22,32 @@ const COLLECTION_CARDS: ReadonlyArray<{
 }> = [
   {
     category: "Ceramics",
-    title: "Kiln Ceramics",
-    countLabel: "Wheel-thrown vessels",
+    title: "Mitti Kala",
+    countLabel: "Chai ke bartan aur haath-ghadi surahi",
     artwork: "carafe",
     backdrop: "#EDE5DA",
     hex: "#9C563F",
   },
   {
     category: "Lighting",
-    title: "Ambient Lighting",
-    countLabel: "Architectural warmth",
+    title: "Ghar ki Roshni",
+    countLabel: "Pital aur naram roshni ke saadhan",
     artwork: "lamp",
     backdrop: "#EAE4DD",
     hex: "#7A543E",
   },
   {
     category: "Textiles",
-    title: "Loom Textiles",
-    countLabel: "Alpaca & Belgian flax",
+    title: "Haath ki Bunai",
+    countLabel: "Cotton, linen aur bunaai ke rang",
     artwork: "throw",
     backdrop: "#EFE8DF",
     hex: "#C8B9A6",
   },
   {
     category: "Objects",
-    title: "Daily Objects",
-    countLabel: "Stone, brass & paper",
+    title: "Ghar ke Saathi",
+    countLabel: "Lakdi, patthar aur peetal ke upyogi samaan",
     artwork: "tray",
     backdrop: "#ECE7E0",
     hex: "#B6925A",
@@ -63,6 +63,7 @@ export function HomePage() {
     () => CATALOG_PRODUCTS.filter((p) => p.featured).slice(0, 4),
     [],
   );
+  const signatureProduct = CATALOG_PRODUCTS[0];
 
   const handleCloseQuickView = useCallback(() => setQuickViewProduct(null), []);
 
@@ -85,14 +86,14 @@ export function HomePage() {
               tone="accent"
               className="border-white/15 bg-white/10 text-[#f0c7b4]"
             >
-              Winter Collection &apos;26
+              Bharat ki Karigari
             </Badge>
             <h1 className="mt-5 font-display text-5xl font-medium leading-[1.04] tracking-tight text-white sm:text-6xl">
-              Tactile objects crafted for unhurried living.
+              रोज़मर्रा के घर में, भारत की ख़ास छुअन।
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75">
-              Small-batch stoneware, dimmable studio lamps, and undyed Peruvian
-              alpaca throws—designed to age gracefully in everyday spaces.
+              मिट्टी के बर्तन, पीतल की रोशनी और हाथ से बुने कपड़े—भारतीय शिल्प
+              से प्रेरित, आपके रोज़ के सुकून के लिए।
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link to="/shop">
@@ -101,7 +102,7 @@ export function HomePage() {
                   size="lg"
                   rightIcon={<ArrowRight className="h-4 w-4" />}
                 >
-                  Explore the Collection
+                  Saari Kala Dekhein
                 </Button>
               </Link>
               <Link to="/shop?category=Ceramics">
@@ -110,7 +111,7 @@ export function HomePage() {
                   size="lg"
                   className="border-white/25 bg-white/5 text-white hover:bg-white/12 hover:border-white/40"
                 >
-                  Shop Ceramics
+                  Mitti ke Bartan
                 </Button>
               </Link>
             </div>
@@ -127,19 +128,20 @@ export function HomePage() {
                   artwork="carafe"
                   accentHex="#9C563F"
                   backdrop="#EDE5DA"
+                  image={signatureProduct?.images?.[0]}
                 />
               </div>
               <div className="mt-4 flex items-center justify-between px-1">
                 <div>
                   <p className="text-xs uppercase tracking-[0.16em] text-[#d9a68f]">
-                    Studio Signature
+                    Hamari Pehchaan
                   </p>
                   <p className="mt-0.5 font-display text-2xl text-white">
-                    Koto Stoneware Carafe
+                    {signatureProduct?.name}
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-white">
-                  {formatCurrency(149_900)}
+                  {formatCurrency(signatureProduct?.variants[0]?.price ?? 0)}
                 </span>
               </div>
             </Link>
@@ -147,7 +149,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Studio Guarantees */}
+      {/* Store information */}
       <section className="border-b border-border bg-surface">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:grid-cols-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 text-sm">
@@ -168,7 +170,7 @@ export function HomePage() {
               aria-hidden="true"
             />
             <span className="text-ink-muted">
-              Small-batch artisan runs with numbered editions
+              Bharatiya shilp se prerit, roz ke istemaal ke liye
             </span>
           </div>
           <div className="flex items-center gap-3 text-sm">
@@ -177,7 +179,7 @@ export function HomePage() {
               aria-hidden="true"
             />
             <span className="text-ink-muted">
-              30-day home trial &amp; 2-year studio warranty
+              Checkout par cash on delivery ka vikalp
             </span>
           </div>
         </div>
@@ -188,10 +190,10 @@ export function HomePage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Curated Categories
+              Chune Hue Samaan
             </p>
             <h2 className="mt-1.5 font-display text-3xl font-semibold text-ink sm:text-4xl">
-              Shop by Discipline
+              Ghar ki Kala
             </h2>
           </div>
           <Link
@@ -214,6 +216,7 @@ export function HomePage() {
                   artwork={card.artwork}
                   accentHex={card.hex}
                   backdrop={card.backdrop}
+                  image={CATALOG_PRODUCTS.find((product) => product.category === card.category)?.images?.[0]}
                   className="transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
@@ -235,17 +238,17 @@ export function HomePage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Season Highlights
+              Roz ke Pasandida
             </p>
             <h2 className="mt-1.5 font-display text-3xl font-semibold text-ink sm:text-4xl">
-              Featured Objects
+              Ghar ke Khaas Samaan
             </h2>
           </div>
           <Link
             to="/shop"
             className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-accent"
           >
-            Shop all 12 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Shop all 20 <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 

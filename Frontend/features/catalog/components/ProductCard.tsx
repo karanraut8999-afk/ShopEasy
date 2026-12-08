@@ -1,6 +1,6 @@
 import { memo, useCallback, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { Eye, Heart, Plus, Star } from "lucide-react";
+import { Eye, Heart, Plus } from "lucide-react";
 import { Badge, useToast } from "@/components/ui";
 import { useCartActions } from "@/features/cart/context/CartContext";
 import { formatCurrency } from "@/features/cart/utils/cartMath";
@@ -204,13 +204,6 @@ export const ProductCard = memo(function ProductCard({
             ))}
           </div>
 
-          <span className="inline-flex items-center gap-1 text-xs text-ink-muted tabular-nums">
-            <Star
-              className="h-3 w-3 fill-accent text-accent"
-              aria-hidden="true"
-            />
-            {product.rating.toFixed(1)}
-          </span>
         </div>
       </div>
     </article>

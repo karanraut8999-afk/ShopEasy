@@ -19,11 +19,11 @@ import {
 import { BrandMark } from "./BrandMark";
 
 const NAV_LINKS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/shop", label: "Shop All", end: false },
-  { to: "/shop?category=Ceramics", label: "Ceramics", end: false },
-  { to: "/shop?category=Lighting", label: "Lighting", end: false },
-  { to: "/shop?category=Textiles", label: "Textiles", end: false },
+  { to: "/", label: "Ghar", end: true },
+  { to: "/shop", label: "Saari Kala", end: false },
+  { to: "/shop?category=Ceramics", label: "Mitti", end: false },
+  { to: "/shop?category=Lighting", label: "Roshni", end: false },
+  { to: "/shop?category=Textiles", label: "Bunai", end: false },
 ] as const;
 
 export const Navbar = memo(function Navbar() {
@@ -52,7 +52,7 @@ export const Navbar = memo(function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-canvas/90 backdrop-blur-md">
       {/* Announcement strip */}
       <div className="bg-ink px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.14em] text-canvas uppercase">
-        Complimentary express shipping over {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)} · Code ATELIER10 for 10% off
+        Desh bhar mein {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)} se upar muft express delivery · Ghar ki kala, roz ke liye
       </div>
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -185,7 +185,7 @@ export const Navbar = memo(function Navbar() {
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search stoneware, lamps, linen throws..."
+              placeholder="Kashi surahi, kulhad, Deepa lantern..."
               autoFocus
               className="h-9 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
             />
