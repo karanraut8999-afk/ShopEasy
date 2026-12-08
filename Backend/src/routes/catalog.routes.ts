@@ -16,6 +16,7 @@ function serializeProduct(
       category: true;
       variants: true;
       reviews: true;
+      images: true;
     };
   }>,
 ) {
@@ -27,6 +28,12 @@ function serializeProduct(
     category: record.category.name,
     artwork: record.artwork,
     backdrop: record.backdrop,
+    images: record.images.map((image) => ({
+      id: image.id,
+      src: image.src,
+      alt: image.alt,
+      position: image.position,
+    })),
     price: record.price,
     compareAtPrice: record.compareAtPrice ?? undefined,
     badge: record.badge ?? undefined,
@@ -106,6 +113,7 @@ catalogRouter.get(
           category: true,
           variants: true,
           reviews: { orderBy: { createdAt: "desc" } },
+          images: { orderBy: { position: "asc" } },
         },
       }),
     ]);
@@ -129,6 +137,7 @@ catalogRouter.get("/:slug", async (req, res) => {
       category: true,
       variants: true,
       reviews: { orderBy: { createdAt: "desc" } },
+      images: { orderBy: { position: "asc" } },
     },
   });
 
@@ -169,7 +178,7 @@ catalogRouter.post(
             })),
           },
         },
-        include: { category: true, variants: true, reviews: true },
+        include: { category: true, variants: true, reviews: true, images: true },
       });
       return record;
     });
@@ -228,7 +237,7 @@ catalogRouter.put(
 
       return tx.product.findUniqueOrThrow({
         where: { id },
-        include: { category: true, variants: true, reviews: true },
+        include: { category: true, variants: true, reviews: true, images: true },
       });
     });
     res.json(serializeProduct(updated));

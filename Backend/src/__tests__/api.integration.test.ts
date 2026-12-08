@@ -106,13 +106,21 @@ describe("ShopEasy API integration", () => {
     );
     expect(listRes.status).toBe(200);
     const listBody = (await listRes.json()) as {
-      items: Array<{ category: string; slug: string; price: number }>;
+      items: Array<{
+        category: string;
+        slug: string;
+        price: number;
+        images: Array<{ src: string; position: number }>;
+      }>;
       total: number;
     };
     expect(listBody.total).toBe(5);
     expect(listBody.items.every((p) => p.category === "Ceramics")).toBe(true);
     expect(listBody.items[0].price).toBe(79_900);
     expect(Number.isSafeInteger(listBody.items[0].price)).toBe(true);
+    expect(listBody.items[0].images).toHaveLength(3);
+    expect(listBody.items[0].images.map((image) => image.position)).toEqual([0, 1, 2]);
+    expect(listBody.items[0].images.every((image) => image.src.startsWith("/images/products/"))).toBe(true);
     expect(listBody.items[0].price).toBeLessThanOrEqual(
       listBody.items[1].price,
     );
@@ -128,9 +136,14 @@ describe("ShopEasy API integration", () => {
 
     const detailRes = await fetch(`${baseUrl}/products/koto-stoneware-carafe`);
     expect(detailRes.status).toBe(200);
-    const detail = (await detailRes.json()) as { name: string; price: number };
+    const detail = (await detailRes.json()) as {
+      name: string;
+      price: number;
+      images: Array<{ src: string }>;
+    };
     expect(detail.name).toBe("Koto Stoneware Carafe");
     expect(detail.price).toBe(149_900);
+    expect(detail.images).toHaveLength(3);
   });
 
   it("registers, rotates httpOnly refresh tokens, merges guest cart, and places atomic order", async () => {

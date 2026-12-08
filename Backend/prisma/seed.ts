@@ -63,6 +63,20 @@ export async function seedDatabase() {
       },
     });
 
+    const imageIds = (item.images ?? []).map((image) => image.id);
+    if (imageIds.length) {
+      await prisma.productImage.deleteMany({
+        where: { productId: item.id, id: { notIn: imageIds } },
+      });
+      for (const image of item.images ?? []) {
+        await prisma.productImage.upsert({
+          where: { id: image.id },
+          update: { src: image.src, alt: image.alt, position: image.position },
+          create: { ...image, productId: item.id },
+        });
+      }
+    }
+
     for (const variant of item.variants) {
       await prisma.productVariant.upsert({
         where: { id: variant.id },

@@ -1,11 +1,12 @@
 import { memo } from "react";
 import { cn } from "@/utils/cn";
-import type { ArtworkKind } from "../types/product.types";
+import type { ArtworkKind, ProductImage } from "../types/product.types";
 
 export interface ProductVisualProps {
   artwork: ArtworkKind;
   accentHex?: string;
   backdrop?: string;
+  image?: ProductImage;
   angle?: "front" | "detail" | "silhouette";
   className?: string;
 }
@@ -168,6 +169,7 @@ export const ProductVisual = memo(function ProductVisual({
   artwork,
   accentHex = "#9c563f",
   backdrop = "#efe9e0",
+  image,
   angle = "front",
   className,
 }: ProductVisualProps) {
@@ -188,6 +190,14 @@ export const ProductVisual = memo(function ProductVisual({
         background: `radial-gradient(circle at 30% 25%, #ffffffaa, transparent 60%), ${backdrop}`,
       }}
     >
+      {image ? (
+        <img
+          src={image.src}
+          alt={image.alt}
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      ) : (
       <svg
         viewBox="0 0 120 120"
         className={cn(
@@ -199,6 +209,7 @@ export const ProductVisual = memo(function ProductVisual({
       >
         {renderArtworkSvg(artwork, accentHex)}
       </svg>
+      )}
     </div>
   );
 });

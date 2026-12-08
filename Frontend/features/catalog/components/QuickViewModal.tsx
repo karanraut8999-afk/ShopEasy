@@ -63,6 +63,7 @@ export const QuickViewModal = memo(function QuickViewModal({
           <div className="aspect-[4/5]">
             <ProductVisual
               artwork={product.artwork}
+              image={product.images?.[0]}
               accentHex={variant.colorHex}
               backdrop={product.backdrop}
             />

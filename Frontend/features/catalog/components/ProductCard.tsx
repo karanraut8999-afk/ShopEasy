@@ -91,6 +91,7 @@ export const ProductCard = memo(function ProductCard({
         >
           <ProductVisual
             artwork={product.artwork}
+            image={product.images?.[isHovered ? 1 : 0] ?? product.images?.[0]}
             accentHex={activeVariant.colorHex}
             backdrop={product.backdrop}
             angle={isHovered ? "detail" : "front"}

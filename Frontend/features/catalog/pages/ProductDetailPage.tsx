@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   ShieldCheck,
   ShoppingBag,
@@ -30,13 +32,13 @@ import { catalogService } from "@/services/catalog.service";
 import { cn } from "@/utils/cn";
 import { ProductCard } from "../components/ProductCard";
 import { ProductVisual } from "../components/ProductVisual";
-
-const GALLERY_ANGLES = ["front", "detail", "silhouette"] as const;
+import { wrapGalleryIndex } from "../utils/gallery";
 
 export function ProductDetailPage() {
   const { slug = "" } = useParams();
   const [variantIndex, setVariantIndex] = useState(0);
-  const [angleIndex, setAngleIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
   const [quantity, setQuantity] = useState(1);
 
   const { addItem, openDrawer } = useCartActions();
@@ -50,7 +52,7 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     setVariantIndex(0);
-    setAngleIndex(0);
+    setImageIndex(0);
     setQuantity(1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [slug]);
@@ -109,6 +111,13 @@ export function ProductDetailPage() {
   const activeVariant = product.variants[variantIndex] ?? product.variants[0];
   const outOfStock = activeVariant.stock <= 0;
   const wishlisted = productIds.includes(product.id);
+  const images = product.images ?? [];
+  const activeImage = images[imageIndex];
+  const showImage = (index: number) => {
+    if (images.length) setImageIndex(wrapGalleryIndex(index, images.length));
+  };
+  const showNextImage = () => showImage(imageIndex + 1);
+  const showPreviousImage = () => showImage(imageIndex - 1);
 
   const accordionItems = [
     {
@@ -141,28 +150,54 @@ export function ProductDetailPage() {
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         {/* Left: Multi-angle Gallery */}
         <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-3xl border border-border bg-surface-muted">
-            <div className="aspect-[4/4]">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-surface-muted">
+            <div
+              className="aspect-square touch-pan-y"
+              onTouchStart={(event) => {
+                touchStartX.current = event.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(event) => {
+                const startX = touchStartX.current;
+                const endX = event.changedTouches[0]?.clientX;
+                if (startX !== null && endX !== undefined && Math.abs(endX - startX) > 40) {
+                  endX < startX ? showNextImage() : showPreviousImage();
+                }
+                touchStartX.current = null;
+              }}
+            >
               <ProductVisual
                 artwork={product.artwork}
                 accentHex={activeVariant.colorHex}
                 backdrop={product.backdrop}
-                angle={GALLERY_ANGLES[angleIndex]}
+                image={activeImage}
               />
             </div>
+            {images.length > 1 && (
+              <>
+                <button type="button" onClick={showPreviousImage} aria-label="Previous product image" className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/90 text-ink shadow-sm hover:bg-surface cursor-pointer">
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={showNextImage} aria-label="Next product image" className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/90 text-ink shadow-sm hover:bg-surface cursor-pointer">
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white">
+                  {imageIndex + 1} / {images.length}
+                </span>
+              </>
+            )}
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-3">
-            {GALLERY_ANGLES.map((angle, idx) => (
+            {images.map((image, idx) => (
               <button
-                key={angle}
+                key={image.id}
                 type="button"
-                onClick={() => setAngleIndex(idx)}
-                aria-label={`View ${angle} angle`}
-                aria-pressed={angleIndex === idx}
+                onClick={() => showImage(idx)}
+                aria-label={`View image ${idx + 1}: ${image.alt}`}
+                aria-pressed={imageIndex === idx}
                 className={cn(
                   "aspect-[4/3] overflow-hidden rounded-xl border transition-all cursor-pointer",
-                  angleIndex === idx
+                  imageIndex === idx
                     ? "border-ink ring-1 ring-ink"
                     : "border-border opacity-75 hover:opacity-100",
                 )}
@@ -171,7 +206,7 @@ export function ProductDetailPage() {
                   artwork={product.artwork}
                   accentHex={activeVariant.colorHex}
                   backdrop={product.backdrop}
-                  angle={angle}
+                  image={image}
                 />
               </button>
             ))}

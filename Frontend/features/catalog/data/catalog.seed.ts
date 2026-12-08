@@ -1,6 +1,7 @@
 import type { Product } from "../types/product.types";
+import { getProductImages } from "./productImages";
 
-export const CATALOG_PRODUCTS: readonly Product[] = [
+const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_carafe_01",
     slug: "koto-stoneware-carafe",
@@ -767,3 +768,8 @@ export const CATALOG_PRODUCTS: readonly Product[] = [
     reviews: [],
   },
 ];
+
+export const CATALOG_PRODUCTS: readonly Product[] = SEED_PRODUCTS.map((product) => ({
+  ...product,
+  images: getProductImages(product.id, product.category),
+}));

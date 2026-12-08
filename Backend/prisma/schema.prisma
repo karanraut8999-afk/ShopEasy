@@ -69,10 +69,23 @@ model Product {
   category       Category         @relation(fields: [categoryId], references: [id])
   variants       ProductVariant[]
   reviews        Review[]
+  images         ProductImage[]
   wishlistItems  WishlistItem[]
 
   @@index([categoryId, price])
   @@index([featured])
+}
+
+model ProductImage {
+  id        String  @id
+  productId String
+  src       String
+  alt       String
+  position  Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
+  @@index([productId])
 }
 
 model ProductVariant {

@@ -22,6 +22,13 @@ export interface ProductVariant {
   stock: number;
 }
 
+export interface ProductImage {
+  id: string;
+  src: string;
+  alt: string;
+  position: number;
+}
+
 export interface ProductReview {
   id: string;
   author: string;
@@ -40,6 +47,7 @@ export interface Product {
   category: ProductCategory;
   artwork: ArtworkKind;
   backdrop: string;
+  images?: readonly ProductImage[];
   /** Price in integer paise. */
   price: number;
   /** Compare-at price in integer paise. */
