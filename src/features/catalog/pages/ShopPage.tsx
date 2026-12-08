@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import {
@@ -60,6 +60,10 @@ export function ShopPage() {
 
   const [searchInput, setSearchInput] = useState(urlSearch);
   const debouncedSearch = useDebounce(searchInput, 250);
+
+  useEffect(() => {
+    setSearchInput(urlSearch);
+  }, [urlSearch]);
 
   const updateParam = useCallback(
     (patch: Record<string, string | null>) => {
