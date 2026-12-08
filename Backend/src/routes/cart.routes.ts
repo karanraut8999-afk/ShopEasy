@@ -3,7 +3,7 @@ import {
   calculateCartTotals,
   validatePromoCode,
   type CartLineItem,
-} from "../../../src/features/cart/utils/cartMath";
+} from "../../../Frontend/features/cart/utils/cartMath";
 import { AppError } from "../lib/errors";
 import { prisma } from "../lib/prisma";
 import {

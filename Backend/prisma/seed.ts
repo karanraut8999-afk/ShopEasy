@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { CATALOG_PRODUCTS } from "../../src/features/catalog/data/catalog.seed";
+import { CATALOG_PRODUCTS } from "../../Frontend/features/catalog/data/catalog.seed";
 import { hashPassword } from "../src/lib/security";
 
 const prisma = new PrismaClient();

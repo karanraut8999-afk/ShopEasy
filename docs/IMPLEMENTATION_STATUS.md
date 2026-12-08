@@ -3,7 +3,8 @@
 ## Baseline
 
 - Frontend: React 19, TypeScript, Vite, Tailwind CSS, lazy routes, existing reusable UI.
-- Backend: Express 5, TypeScript, Zod, Prisma 6, SQLite.
+- Backend: Express 5, TypeScript, Zod, Prisma 6, SQLite, in `Backend/`.
+- Frontend source: React 19, TypeScript, Vite, Tailwind CSS, in `Frontend/`.
 - Existing customer auth, refresh-token cookies, catalog, cart, wishlist, addresses, checkout foundation, and order history are present.
 - Baseline verification: frontend typecheck passed, backend typecheck passed, 15 tests passed.
 - Current assignment gaps: roles/admin authorization, bcrypt, admin APIs/UI, COD, `PLACED` status, cancellation/stock restoration, address editing, ShopEasy branding, low-stock reporting, and submission deliverables.
@@ -34,7 +35,7 @@
 ## Tests Executed
 
 - `npm run typecheck`: passed.
-- `npm run typecheck:server`: passed.
+- `npm run typecheck:backend`: passed.
 - `npm test`: 15 tests passed.
 - `npm test`: after ShopEasy implementation, 16 tests passed.
 

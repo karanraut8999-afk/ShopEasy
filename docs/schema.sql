@@ -1,4 +1,4 @@
--- ShopEasy SQLite schema. This representation mirrors server/prisma/schema.prisma.
+-- ShopEasy SQLite schema. This representation mirrors Backend/prisma/schema.prisma.
 CREATE TABLE
   IF NOT EXISTS "User" (
     "id" TEXT PRIMARY KEY,

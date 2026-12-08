@@ -20,7 +20,7 @@ Copy-Item .env.example .env
 npm run db:generate
 npm run db:push
 npm run db:seed
-npm run dev:server
+npm run dev:backend
 npm run dev
 ```
 
@@ -34,9 +34,9 @@ Demo administrator: `admin@shopeasy.com` / `Admin@123`
 
 ```powers
 npm run typecheck
-npm run typecheck:server
+npm run typecheck:backend
 npm test
-npx prisma validate --schema=server/prisma/schema.prisma
+npx prisma validate --schema=Backend/prisma/schema.prisma
 npm run build
 npm run db:seed
 ```

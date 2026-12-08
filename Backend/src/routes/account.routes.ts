@@ -2,7 +2,7 @@ import { Router } from "express";
 import {
   calculateCartTotals,
   type CartLineItem,
-} from "../../../src/features/cart/utils/cartMath";
+} from "../../../Frontend/features/cart/utils/cartMath";
 import { AppError } from "../lib/errors";
 import { prisma } from "../lib/prisma";
 import { addressSchema, checkoutSchema } from "../lib/schemas";
