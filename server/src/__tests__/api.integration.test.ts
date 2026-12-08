@@ -217,6 +217,38 @@ describe("ShopEasy API integration", () => {
     expect(order.paymentMethod).toBe("COD");
     expect(order.status).toBe("PLACED");
 
+    const authHeaders = { Authorization: `Bearer ${accessToken}` };
+    const cartAfterOrderRes = await fetch(`${baseUrl}/cart`, {
+      headers: authHeaders,
+    });
+    expect(cartAfterOrderRes.status).toBe(200);
+    const cartAfterOrder = (await cartAfterOrderRes.json()) as {
+      items: unknown[];
+      promoCode: string;
+    };
+    expect(cartAfterOrder.items).toHaveLength(0);
+    expect(cartAfterOrder.promoCode).toBe("");
+
+    const orderHistoryRes = await fetch(`${baseUrl}/account/orders`, {
+      headers: authHeaders,
+    });
+    expect(orderHistoryRes.status).toBe(200);
+    const orderHistory = (await orderHistoryRes.json()) as {
+      orders: Array<{ id: string; status: string }>;
+    };
+    expect(orderHistory.orders).toContainEqual(
+      expect.objectContaining({ id: order.id, status: "PLACED" }),
+    );
+
+    const orderDetailRes = await fetch(
+      `${baseUrl}/account/orders/${encodeURIComponent(order.id)}`,
+      { headers: authHeaders },
+    );
+    expect(orderDetailRes.status).toBe(200);
+    expect(await orderDetailRes.json()).toMatchObject({
+      order: { id: order.id, status: "PLACED" },
+    });
+
     const variantAfter = await prisma.productVariant.findUniqueOrThrow({
       where: { id: "v_mug_sand" },
     });
