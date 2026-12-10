@@ -1,10 +1,50 @@
 import { PrismaClient } from "@prisma/client";
 import { CATALOG_PRODUCTS } from "../../Frontend/features/catalog/data/catalog.seed";
+import { env } from "../src/lib/env";
 import { hashPassword } from "../src/lib/security";
 
 const prisma = new PrismaClient();
 
-export async function seedDatabase() {
+export interface SeedOptions {
+  adminEmail?: string;
+  adminPassword?: string;
+}
+
+export async function seedDatabase(options: SeedOptions = {}) {
+  const adminEmail = (options.adminEmail ?? process.env.ADMIN_EMAIL)
+    ?.trim()
+    .toLowerCase();
+  const adminPassword = options.adminPassword ?? process.env.ADMIN_PASSWORD;
+
+  if (!adminEmail && !adminPassword && env.NODE_ENV !== "production") {
+    console.info(
+      "Skipped administrator seed; configure ADMIN_EMAIL and ADMIN_PASSWORD to create one.",
+    );
+  } else if (
+    !adminEmail ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail) ||
+    !adminPassword ||
+    adminPassword.length < 16
+  ) {
+    throw new Error(
+      "Administrator seeding requires a valid ADMIN_EMAIL and an ADMIN_PASSWORD of at least 16 characters.",
+    );
+  }
+
+  if (env.NODE_ENV === "production") {
+    const demoAccounts = await prisma.user.findMany({
+      where: {
+        email: { in: ["demo@veloura.com", "admin@shopeasy.com"] },
+      },
+      select: { email: true },
+    });
+    if (demoAccounts.length > 0) {
+      throw new Error(
+        "Production seed stopped because development demo accounts exist. Review and remove them before deployment.",
+      );
+    }
+  }
+
   const categories = ["Ceramics", "Lighting", "Textiles", "Objects"] as const;
 
   const categoryMap = new Map<string, string>();
@@ -117,51 +157,28 @@ export async function seedDatabase() {
     }
   }
 
-  // Seed demo member account for immediate testing
-  const demoPasswordHash = await hashPassword("veloura123");
-  const demoUser = await prisma.user.upsert({
-    where: { email: "demo@veloura.com" },
-    update: {},
-    create: {
-      name: "Aarav Mehta",
-      email: "demo@veloura.com",
-      passwordHash: demoPasswordHash,
-      tier: "Atelier Member",
-      role: "CUSTOMER",
-    },
-  });
+  if (!adminEmail && !adminPassword && env.NODE_ENV !== "production") {
+    return;
+  }
 
+  if (!adminEmail || !adminPassword) return;
+  const passwordHash = await hashPassword(adminPassword);
   await prisma.user.upsert({
-    where: { email: "admin@shopeasy.com" },
-    update: {},
+    where: { email: adminEmail },
+    update: {
+      name: "ShopEasy Administrator",
+      role: "ADMIN",
+      tier: "Administrator",
+      ...(env.NODE_ENV === "production" ? { passwordHash } : {}),
+    },
     create: {
       name: "ShopEasy Administrator",
-      email: "admin@shopeasy.com",
-      passwordHash: await hashPassword("Admin@123"),
+      email: adminEmail,
+      passwordHash,
       role: "ADMIN",
       tier: "Administrator",
     },
   });
-
-  const existingAddress = await prisma.address.findFirst({
-    where: { userId: demoUser.id },
-  });
-  if (!existingAddress) {
-    await prisma.address.create({
-      data: {
-        userId: demoUser.id,
-        label: "Home Studio",
-        fullName: "Aarav Mehta",
-        phone: "+1 (415) 555-0148",
-        line1: "442 Valencia Street, Apt 4B",
-        city: "San Francisco",
-        state: "CA",
-        postalCode: "94103",
-        country: "United States",
-        isDefault: true,
-      },
-    });
-  }
 }
 
 const isMainModule =

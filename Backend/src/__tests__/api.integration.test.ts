@@ -8,6 +8,8 @@ import { prisma } from "../lib/prisma";
 
 let server: Server;
 let baseUrl: string;
+const TEST_ADMIN_EMAIL = "admin@integration.test";
+const TEST_ADMIN_PASSWORD = "test-only-admin-passphrase-2026";
 
 function extractRefreshCookie(res: Response): string {
   const raw = res.headers.get("set-cookie") ?? "";
@@ -16,7 +18,10 @@ function extractRefreshCookie(res: Response): string {
 }
 
 beforeAll(async () => {
-  await seedDatabase();
+  await seedDatabase({
+    adminEmail: TEST_ADMIN_EMAIL,
+    adminPassword: TEST_ADMIN_PASSWORD,
+  });
   const app = createApp();
   await new Promise<void>((resolve) => {
     server = app.listen(0, () => resolve());
@@ -29,11 +34,35 @@ afterAll(async () => {
   await new Promise<void>((resolve, reject) => {
     server.close((err) => (err ? reject(err) : resolve()));
   });
+  await prisma.user.deleteMany({ where: { email: TEST_ADMIN_EMAIL } });
   await prisma.$disconnect();
 });
 
 describe("ShopEasy API integration", () => {
   it("rejects duplicate registration and requires administrator authorization", async () => {
+    const unauthenticated = await fetch(`${baseUrl}/admin/stats`);
+    expect(unauthenticated.status).toBe(401);
+
+    const invalidToken = await fetch(`${baseUrl}/admin/stats`, {
+      headers: { Authorization: "Bearer invalid-token" },
+    });
+    expect(invalidToken.status).toBe(401);
+
+    const weakPassword = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: "Short Password",
+        email: `short-password-${Date.now()}@example.test`,
+        password: "1234567",
+      }),
+    });
+    expect(weakPassword.status).toBe(400);
+    expect(await weakPassword.json()).toMatchObject({
+      code: "VALIDATION_ERROR",
+      message: "Password must be at least 8 characters",
+    });
+
     const customerEmail = `rbac-${Date.now()}@veloura.com`;
     const first = await fetch(`${baseUrl}/auth/register`, {
       method: "POST",
@@ -71,8 +100,8 @@ describe("ShopEasy API integration", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: "admin@shopeasy.com",
-        password: "Admin@123",
+        email: TEST_ADMIN_EMAIL,
+        password: TEST_ADMIN_PASSWORD,
         rememberMe: false,
       }),
     });
@@ -252,6 +281,27 @@ describe("ShopEasy API integration", () => {
     expect(order.paymentMethod).toBe("COD");
     expect(order.status).toBe("PLACED");
 
+    const outsiderEmail = `outsider-${Date.now()}@example.test`;
+    const outsiderRegister = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: "Order Outsider",
+        email: outsiderEmail,
+        password: "another-test-password",
+      }),
+    });
+    expect(outsiderRegister.status).toBe(201);
+    const outsiderBody = (await outsiderRegister.json()) as {
+      accessToken: string;
+    };
+    const privateOrder = await fetch(
+      `${baseUrl}/account/orders/${encodeURIComponent(order.id)}`,
+      { headers: { Authorization: `Bearer ${outsiderBody.accessToken}` } },
+    );
+    expect(privateOrder.status).toBe(404);
+    await prisma.user.delete({ where: { email: outsiderEmail } });
+
     const authHeaders = { Authorization: `Bearer ${accessToken}` };
     const cartAfterOrderRes = await fetch(`${baseUrl}/cart`, {
       headers: authHeaders,
@@ -294,8 +344,8 @@ describe("ShopEasy API integration", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: "admin@shopeasy.com",
-        password: "Admin@123",
+        email: TEST_ADMIN_EMAIL,
+        password: TEST_ADMIN_PASSWORD,
       }),
     });
     expect(adminLoginRes.status).toBe(200);

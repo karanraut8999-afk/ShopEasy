@@ -1,4 +1,4 @@
-import { apiRequest, setAccessToken } from "./api.client";
+import { ApiError, apiRequest, setAccessToken } from "./api.client";
 
 export interface LoginCredentials {
   email: string;
@@ -121,16 +121,13 @@ export const authService = {
 
   async loginWithSocial(
     provider: SocialProvider,
-    signal?: AbortSignal,
+    _signal?: AbortSignal,
   ): Promise<AuthSession> {
-    // Routes OAuth sign-in through demo member login in Phase 2 until Phase 3 OAuth credentials
-    return this.login(
-      {
-        email: provider === "google" ? "demo@veloura.com" : "demo@veloura.com",
-        password: "veloura123",
-        rememberMe: true,
-      },
-      signal,
+    const name = provider === "google" ? "Google" : "Apple";
+    throw new ApiError(
+      `${name} sign-in is not configured. Please use email and password.`,
+      501,
+      "OAUTH_NOT_CONFIGURED",
     );
   },
 };
