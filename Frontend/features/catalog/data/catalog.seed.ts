@@ -5,8 +5,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_carafe_01",
     slug: "koto-stoneware-carafe",
-    name: "Koto Stoneware Carafe",
-    subtitle: "Hand-thrown raw stoneware · 950ml",
+    name: "Kashi Surahi",
+    subtitle: "Wheel-thrown stoneware · 950 ml",
     category: "Ceramics",
     artwork: "carafe",
     backdrop: "#EDE5DA",
@@ -17,7 +17,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     reviewCount: 64,
     featured: true,
     description:
-      "Wheel-thrown in small kiln batches from speckled iron-rich clay. Unvarnished exterior foot meets a food-safe satin mineral glaze inside.",
+      "A stoneware carafe for serving water at the table. Its natural clay finish pairs with a smooth, food-safe glazed interior.",
     materials:
       "100% high-fired stoneware clay, lead-free mineral interior glaze.",
     care: "Hand wash recommended with mild soap. Safe for warm and chilled pours.",
@@ -75,8 +75,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_lamp_02",
     slug: "solis-dome-table-lamp",
-    name: "Solis Dome Table Lamp",
-    subtitle: "Spun brushed aluminum · Warm 2700K",
+    name: "Saanjh Dome Lamp",
+    subtitle: "Brushed aluminium · warm 2700 K",
     category: "Lighting",
     artwork: "lamp",
     backdrop: "#EAE4DD",
@@ -86,7 +86,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     reviewCount: 41,
     featured: true,
     description:
-      "A softly diffused architectural dome lamp with an integrated stepless brass dimmer, casting downward ambient light across desks and bedside tables.",
+      "A dome-shaped table lamp with an adjustable dimmer. Its warm light suits a desk, side table or bedside corner.",
     materials:
       "Anodized spun aluminum shade, solid weighted steel base, braided linen cord.",
     care: "Wipe gently with a dry microfiber cloth. Integrated 8W warm LED (25,000 hr rating).",
@@ -126,8 +126,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_throw_03",
     slug: "alpaca-herringbone-throw",
-    name: "Merino & Alpaca Throw",
-    subtitle: "Woven Peruvian wool · 140 × 200 cm",
+    name: "Pashm Oon Throw",
+    subtitle: "Merino and alpaca weave · 140 × 200 cm",
     category: "Textiles",
     artwork: "throw",
     backdrop: "#EFE8DF",
@@ -137,7 +137,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     reviewCount: 89,
     featured: true,
     description:
-      "Lofty yet breathable double-faced throw loomed from undyed baby alpaca and fine merino wool with hand-knotted fringe.",
+      "A soft, breathable throw woven from baby alpaca and merino wool, finished with hand-knotted fringe.",
     materials: "65% Baby Alpaca, 35% Responsible Merino Wool.",
     care: "Air outdoors periodically; dry clean only when necessary.",
     shippingNote: "Arrives in a reusable organic cotton dust bag.",
@@ -183,8 +183,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_kettle_04",
     slug: "atelier-pour-over-kettle",
-    name: "Atelier Pour-Over Kettle",
-    subtitle: "Precision gooseneck · 800ml",
+    name: "Neel Dhaara Kettle",
+    subtitle: "Precision gooseneck pour-over · 800 ml",
     category: "Objects",
     artwork: "kettle",
     backdrop: "#E9E5DF",
@@ -195,7 +195,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     reviewCount: 53,
     featured: true,
     description:
-      "Balanced gooseneck spout engineered for controlled laminar pour-over extraction on gas, electric, or induction stovetops.",
+      "The curved spout gives you better control when pouring. Use it on gas, electric or induction stovetops.",
     materials: "18/8 surgical stainless steel with walnut lid knob.",
     care: "Descale monthly with citric acid; wipe walnut knob dry after rinsing.",
     shippingNote: "Complimentary express shipping on orders over ₹1,500.",
@@ -222,8 +222,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_vase_05",
     slug: "nori-fluted-vessel",
-    name: "Nori Fluted Vessel",
-    subtitle: "Sculptural matte porcelain · 26cm",
+    name: "Mitti Rekha Vase",
+    subtitle: "Fluted matte porcelain · 26 cm",
     category: "Ceramics",
     artwork: "vase",
     backdrop: "#ECE7E1",
@@ -231,7 +231,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.8,
     reviewCount: 32,
     description:
-      "Slender neck proportioned for seasonal branches or dried stems, finished in a velvety bisque glaze.",
+      "A slim-necked vase for fresh flowers, dried stems or branches. The soft matte finish keeps the shape in focus.",
     materials: "Slip-cast porcelain with glazed waterproof interior.",
     care: "Rinse with warm water and soft brush.",
     shippingNote: "Dispatches within 1–2 business days.",
@@ -258,8 +258,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_tray_06",
     slug: "travertine-valet-tray",
-    name: "Honed Travertine Tray",
-    subtitle: "Natural Italian stone · 28cm",
+    name: "Shila Stone Tray",
+    subtitle: "Honed natural stone · 28 cm",
     category: "Objects",
     artwork: "tray",
     backdrop: "#EFEAE3",
@@ -268,7 +268,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.9,
     reviewCount: 27,
     description:
-      "Cut from solid Roman travertine with naturally porous veining and subtle recessed rim for keys, fragrances, or espresso service.",
+      "A solid stone tray for keys, fragrance or serving a small drink. Natural veining gives each piece its own character.",
     materials: "100% solid honed Italian travertine with cork underside pads.",
     care: "Wipe with damp cloth; avoid acidic cleaners.",
     shippingNote: "Each piece features unique natural mineral veining.",
@@ -295,8 +295,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_mug_07",
     slug: "hakone-espresso-set",
-    name: "Hakone Mug Pair",
-    subtitle: "Set of 2 stoneware cups · 260ml",
+    name: "Chai Saathi Mug Set",
+    subtitle: "Set of two stoneware cups · 260 ml",
     category: "Ceramics",
     artwork: "mug",
     backdrop: "#ECE5DC",
@@ -304,7 +304,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.8,
     reviewCount: 74,
     description:
-      "Thick-walled stoneware mugs designed to retain heat comfortably in the palm while keeping a clean architectural handle.",
+      "A pair of stoneware mugs for chai, coffee or other everyday drinks. The rounded handles feel comfortable to hold.",
     materials: "High-fired speckled stoneware.",
     care: "Dishwasher and microwave safe.",
     shippingNote: "Sold as a matched pair.",
@@ -331,8 +331,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_incense_08",
     slug: "cedar-brass-incense-holder",
-    name: "Kanso Brass Incense Dish",
-    subtitle: "Sand-cast solid brass · Includes 20 sticks",
+    name: "Dhoop Brass Holder",
+    subtitle: "Sand-cast solid brass · includes 20 incense sticks",
     category: "Objects",
     artwork: "incense",
     backdrop: "#EAE3DA",
@@ -340,7 +340,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.6,
     reviewCount: 45,
     description:
-      "Minimalist ash-catching dish with removable brass sphere, paired with Japanese hinoki and cedarwood incense sticks.",
+      "A simple brass incense holder with an ash-catching dish and removable sphere. Hinoki and cedarwood incense sticks are included.",
     materials:
       "Unlacquered sand-cast brass that develops a rich patina over time.",
     care: "Empty ash after cooling; polish optionally with brass cloth.",
@@ -360,8 +360,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_chair_09",
     slug: "oslo-ash-lounge-chair",
-    name: "Oslo Low Lounge Chair",
-    subtitle: "Solid European ash & bouclé wool",
+    name: "Aangan Ashwood Chair",
+    subtitle: "Solid ash wood and bouclé wool",
     category: "Textiles",
     artwork: "chair",
     backdrop: "#EEE9E2",
@@ -370,7 +370,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 5.0,
     reviewCount: 19,
     description:
-      "Low-slung reading chair crafted with mortise-and-tenon solid ash joinery and deep Belgian bouclé cushions.",
+      "A low reading chair with a solid ash frame and a deep, textured wool seat. Made for a reading corner or quiet lounge space.",
     materials:
       "FSC-certified European ash wood, natural wool bouclé upholstery.",
     care: "Vacuum upholstery softly; condition wood annually.",
@@ -398,8 +398,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_journal_10",
     slug: "linen-archival-notebook",
-    name: "Linen Archival Journal",
-    subtitle: "Japanese 120gsm Tomoe paper · Lay-flat",
+    name: "Lekhan Linen Journal",
+    subtitle: "Japanese 120 gsm Tomoe paper · lay-flat binding",
     category: "Objects",
     artwork: "journal",
     backdrop: "#EDE8E1",
@@ -407,7 +407,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.9,
     reviewCount: 112,
     description:
-      "Smyth-sewn lay-flat notebook wrapped in Belgian bookcloth linen with fountain-pen-friendly cream archival pages.",
+      "A lay-flat notebook with a linen bookcloth cover and cream, dot-grid pages for notes, lists and sketches.",
     materials: "Bookcloth linen cover, 192 acid-free dot-grid pages.",
     care: "Store away from direct moisture.",
     shippingNote: "Ships flat in rigid recycled mailer.",
@@ -434,8 +434,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_lamp_11",
     slug: "paper-lantern-sconce",
-    name: "Akari Rice-Paper Sconce",
-    subtitle: "Hand-pleated mulberry paper & bamboo",
+    name: "Akash Kagaz Wall Lamp",
+    subtitle: "Hand-pleated mulberry paper and bamboo",
     category: "Lighting",
     artwork: "lamp",
     backdrop: "#F1ECE4",
@@ -443,7 +443,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.8,
     reviewCount: 38,
     description:
-      "Featherlight wall or table lantern wrapped in handmade washi paper that transforms harsh bulbs into serene daylight warmth.",
+      "A light paper lantern for a wall or table. Its diffused glow softens the light in a reading nook or bedroom.",
     materials: "Mulberry washi paper, split bamboo ribs, matte iron base.",
     care: "Dust lightly with a feather duster.",
     shippingNote: "Includes warm-white E26 LED bulb.",
@@ -462,8 +462,8 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_throw_12",
     slug: "washed-linen-cushion-set",
-    name: "Stonewashed Linen Cushion",
-    subtitle: "Heavyweight Belgian flax · Feather insert",
+    name: "Sukoon Linen Cushion",
+    subtitle: "Heavyweight Belgian flax · feather insert",
     category: "Textiles",
     artwork: "throw",
     backdrop: "#EAE4DC",
@@ -471,7 +471,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 4.7,
     reviewCount: 49,
     description:
-      "Garment-washed European flax linen cushion cover with concealed brass zipper and ethically sourced down-feather insert.",
+      "A relaxed linen cushion with a concealed brass zip and a feather insert. Its natural texture works across sofas and beds.",
     materials: "100% Belgian flax linen (240gsm), duck feather insert.",
     care: "Machine wash cover cold on gentle cycle; line dry.",
     shippingNote: "Includes plush 50 × 50 cm insert.",
@@ -507,7 +507,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A pair of softly textured cups for morning chai, evening coffee, and slow conversations around the table.",
+      "A pair of softly textured clay cups for chai, coffee or a quiet moment at the table.",
     materials: "High-fired stoneware with a food-safe satin glaze.",
     care: "Hand wash or place on the top rack of the dishwasher.",
     shippingNote: "Packed in recyclable, protective paper cushioning.",
@@ -543,7 +543,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A softly curved vessel with generous room for seasonal branches, fresh stems, or a simple display on its own.",
+      "A curved stoneware vase for fresh stems, branches or display on its own. The glazed interior helps protect the surface.",
     materials: "High-fired stoneware with a glazed interior.",
     care: "Wipe with a damp cloth; avoid abrasive cleaners.",
     shippingNote: "Packed in recyclable, protective paper cushioning.",
@@ -579,7 +579,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A calm, focused pendant that brings a warm pool of light to a dining table, reading corner, or entryway.",
+      "A brass-finish pendant that brings warm light to a dining table, reading corner or entryway.",
     materials: "Brushed brass-finish metal shade and braided cloth cord.",
     care: "Dust with a dry, soft cloth before cleaning.",
     shippingNote: "Includes a warm-white LED bulb and ceiling fitting.",
@@ -615,7 +615,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "An adjustable bedside or reading light with a gentle glow and a compact silhouette for smaller rooms.",
+      "An adjustable wall light for bedside reading or a smaller corner. The swivel shade helps direct the light where you need it.",
     materials: "Powder-coated steel with a swivelling shade.",
     care: "Wipe with a dry microfiber cloth.",
     shippingNote: "Includes a warm-white LED bulb and wall plate.",
@@ -651,7 +651,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A portable lantern for a quiet evening on the balcony, beside a reading chair, or at the centre of a table.",
+      "A portable lantern for a balcony, reading corner or dining table. Its diffused glass shade gives a gentle glow.",
     materials: "Powder-coated metal frame and diffused glass shade.",
     care: "Clean the glass with a soft, slightly damp cloth.",
     shippingNote: "Includes a rechargeable LED module and USB-C cable.",
@@ -679,7 +679,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A light, easy-care runner that brings a natural woven texture to everyday meals and festive tables.",
+      "A cotton table runner with a soft woven texture for everyday meals and festive gatherings.",
     materials: "100% cotton with a softly textured weave.",
     care: "Machine wash cold on a gentle cycle; line dry.",
     shippingNote: "Folded in a reusable cotton storage sleeve.",
@@ -715,7 +715,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A long, comfortable bolster cushion with a small-scale print for layering on a bed, bench, or reading nook.",
+      "A printed cotton bolster cover for a bed, bench or reading nook. The feather insert is included.",
     materials: "Printed cotton cover with a responsibly sourced feather insert.",
     care: "Remove the cover and wash cold on a gentle cycle.",
     shippingNote: "Includes a 90 cm feather-filled insert.",
@@ -751,7 +751,7 @@ const SEED_PRODUCTS: readonly Product[] = [
     rating: 0,
     reviewCount: 0,
     description:
-      "A compact catchall for keys, jewellery, or small keepsakes on an entry table or beside the bed.",
+      "A small wooden tray for keys, jewellery or keepsakes. Keep it by the entrance or beside the bed.",
     materials: "Responsibly sourced mango wood with a natural oil finish.",
     care: "Wipe clean and keep away from standing water.",
     shippingNote: "Packed in recyclable paper cushioning.",

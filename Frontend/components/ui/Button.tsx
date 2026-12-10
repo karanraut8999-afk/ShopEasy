@@ -27,9 +27,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-ink text-canvas hover:bg-[#2b2723] active:bg-[#110f0e] shadow-xs border border-transparent",
+    "bg-accent text-white hover:bg-accent-hover active:bg-[#4f0010] shadow-xs border border-transparent",
   secondary:
-    "bg-accent text-white hover:bg-accent-hover active:bg-[#723a28] shadow-xs border border-transparent",
+    "bg-ink text-canvas hover:bg-[#0a3543] active:bg-[#051d26] shadow-xs border border-transparent",
   outline:
     "bg-surface text-ink border border-border-strong hover:bg-surface-muted hover:border-ink/40 active:bg-[#ebe5dc]",
   ghost:
@@ -70,7 +70,7 @@ const ButtonBase = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 select-none",
+        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-150 select-none",
         "cursor-pointer disabled:cursor-not-allowed disabled:opacity-55",
         "active:scale-[0.99] disabled:active:scale-100",
         !isLink && SIZE_CLASSES[size],

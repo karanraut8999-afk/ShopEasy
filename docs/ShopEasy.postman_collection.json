@@ -5,7 +5,9 @@
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:4000/api" },
-    { "key": "accessToken", "value": "" }
+    { "key": "accessToken", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" }
   ],
   "item": [
     {
@@ -19,7 +21,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\":\"admin@shopeasy.com\",\n  \"password\":\"Admin@123\",\n  \"rememberMe\":true\n}"
+          "raw": "{\n  \"email\":\"{{adminEmail}}\",\n  \"password\":\"{{adminPassword}}\",\n  \"rememberMe\":true\n}"
         },
         "url": "{{baseUrl}}/auth/login"
       }

@@ -11,32 +11,39 @@ ShopEasy is a full-stack TypeScript e-commerce application built with React, Exp
 - Order history, order detail, cancellation, and stock restoration
 - Administrator dashboard, products, categories, and order management
 - Low-stock reporting and sales totals excluding cancelled orders
+- OAuth provider buttons fail safely until a real provider integration is configured
 
 ## Run Locally
 
-```powers
+```powershell
 npm install
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm run db:generate
 npm run db:push
+# Set ADMIN_EMAIL and a unique ADMIN_PASSWORD (at least 16 characters) in .env before seeding.
 npm run db:seed
+```
+
+Run the backend and frontend in separate terminals from the project root:
+
+```powershell
 npm run dev:backend
+```
+
+```powershell
 npm run dev
 ```
 
-Open `http://localhost:5173`.
-
-Demo customer: `demo@veloura.com` / `veloura123`
-
-Demo administrator: `admin@shopeasy.com` / `Admin@123`
+Open `http://localhost:5173`. Local development may use the development-only JWT defaults. Production requires separate `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values of at least 32 characters; never deploy the example or development secrets. The seed does not create a public demo customer or use a built-in administrator password.
 
 ## Verification
 
-```powers
+```powershell
 npm run typecheck
 npm run typecheck:backend
 npm test
 npx prisma validate --schema=Backend/prisma/schema.prisma
+npm audit --audit-level=moderate
 npm run build
 npm run db:seed
 ```

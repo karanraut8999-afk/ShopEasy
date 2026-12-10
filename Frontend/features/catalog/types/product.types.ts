@@ -64,7 +64,7 @@ export interface Product {
   featured?: boolean;
 }
 
-export type ProductSort = "featured" | "price-asc" | "price-desc" | "rating";
+export type ProductSort = "featured" | "price-asc" | "price-desc";
 
 export interface ProductQueryParams {
   category?: ProductCategory | "All";

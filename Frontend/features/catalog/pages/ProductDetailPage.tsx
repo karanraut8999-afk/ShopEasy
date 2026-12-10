@@ -8,7 +8,6 @@ import {
   Heart,
   ShieldCheck,
   ShoppingBag,
-  Star,
 } from "lucide-react";
 import {
   Accordion,
@@ -122,7 +121,7 @@ export function ProductDetailPage() {
   const accordionItems = [
     {
       id: "materials",
-      title: "Materials & Provenance",
+      title: "Materials & details",
       content: product.materials,
     },
     {
@@ -132,7 +131,7 @@ export function ProductDetailPage() {
     },
     {
       id: "shipping",
-      title: "Shipping & 30-Day Trial",
+      title: "Shipping information",
       content: product.shippingNote,
     },
   ];
@@ -150,7 +149,7 @@ export function ProductDetailPage() {
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         {/* Left: Multi-angle Gallery */}
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-surface-muted">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-surface-muted">
             <div
               className="aspect-square touch-pan-y"
               onTouchStart={(event) => {
@@ -196,7 +195,7 @@ export function ProductDetailPage() {
                 aria-label={`View image ${idx + 1}: ${image.alt}`}
                 aria-pressed={imageIndex === idx}
                 className={cn(
-                  "aspect-[4/3] overflow-hidden rounded-xl border transition-all cursor-pointer",
+                  "aspect-[4/3] overflow-hidden rounded-md border transition-all cursor-pointer",
                   imageIndex === idx
                     ? "border-ink ring-1 ring-ink"
                     : "border-border opacity-75 hover:opacity-100",
@@ -216,16 +215,9 @@ export function ProductDetailPage() {
         {/* Right: Product Configurator */}
         <div className="flex flex-col gap-6 lg:col-span-5">
           <div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
                 {product.category}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
-                <Star
-                  className="h-3.5 w-3.5 fill-accent text-accent"
-                  aria-hidden="true"
-                />
-                {product.rating.toFixed(1)} ({product.reviewCount} reviews)
               </span>
             </div>
 
@@ -356,45 +348,6 @@ export function ProductDetailPage() {
           <Accordion items={accordionItems} defaultOpenId="materials" />
         </div>
       </div>
-
-      {/* Reviews */}
-      <section className="mt-16 border-t border-border pt-12">
-        <h2 className="font-display text-3xl font-semibold text-ink">
-          Studio Reviews ({product.reviews.length})
-        </h2>
-        {product.reviews.length > 0 ? (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {product.reviews.map((review) => (
-              <article
-                key={review.id}
-                className="rounded-2xl border border-border bg-surface p-5"
-              >
-                <div className="flex items-center justify-between text-xs text-ink-muted">
-                  <span className="font-semibold text-ink">
-                    {review.author}{" "}
-                    {review.verified && (
-                      <span className="ml-1 font-normal text-success">
-                        · Verified Buyer
-                      </span>
-                    )}
-                  </span>
-                  <span>{review.date}</span>
-                </div>
-                <p className="mt-2 text-sm font-semibold text-ink">
-                  {review.title}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                  {review.comment}
-                </p>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-ink-muted">
-            Be the first studio member to review {product.name} after delivery.
-          </p>
-        )}
-      </section>
 
       {/* Related Products */}
       <section className="mt-16 border-t border-border pt-12">

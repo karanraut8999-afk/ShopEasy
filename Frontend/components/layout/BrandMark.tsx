@@ -57,7 +57,7 @@ export const BrandMark = memo(function BrandMark({
               isLight ? "text-white/65" : "text-ink-muted",
             )}
           >
-            Everyday Shopping
+            Everyday living, considered
           </span>
         )}
       </div>

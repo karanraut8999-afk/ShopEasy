@@ -22,32 +22,32 @@ const COLLECTION_CARDS: ReadonlyArray<{
 }> = [
   {
     category: "Ceramics",
-    title: "Kiln Ceramics",
-    countLabel: "Wheel-thrown vessels",
+    title: "Ceramics",
+    countLabel: "Clayware, vases and table pieces",
     artwork: "carafe",
     backdrop: "#EDE5DA",
     hex: "#9C563F",
   },
   {
     category: "Lighting",
-    title: "Ambient Lighting",
-    countLabel: "Architectural warmth",
+    title: "Lighting",
+    countLabel: "Warm light for slower evenings",
     artwork: "lamp",
     backdrop: "#EAE4DD",
     hex: "#7A543E",
   },
   {
     category: "Textiles",
-    title: "Loom Textiles",
-    countLabel: "Alpaca & Belgian flax",
+    title: "Textiles",
+    countLabel: "Soft textures for everyday living",
     artwork: "throw",
     backdrop: "#EFE8DF",
     hex: "#C8B9A6",
   },
   {
     category: "Objects",
-    title: "Daily Objects",
-    countLabel: "Stone, brass & paper",
+    title: "Home accents",
+    countLabel: "Small details that make a room feel yours",
     artwork: "tray",
     backdrop: "#ECE7E0",
     hex: "#B6925A",
@@ -63,36 +63,36 @@ export function HomePage() {
     () => CATALOG_PRODUCTS.filter((p) => p.featured).slice(0, 4),
     [],
   );
+  const signatureProduct = CATALOG_PRODUCTS[0];
 
   const handleCloseQuickView = useCallback(() => setQuickViewProduct(null), []);
 
   return (
     <div className="pb-16">
       {/* Editorial Hero */}
-      <section className="relative overflow-hidden border-b border-border bg-[#191613] text-canvas">
+      <section className="relative overflow-hidden border-b border-border bg-[#F4F0EA] text-[#072835]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 80% 25%, rgba(156, 86, 63, 0.35), transparent 45%), radial-gradient(circle at 12% 85%, rgba(214, 178, 138, 0.16), transparent 50%)",
+              "radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.85), transparent 48%), radial-gradient(circle at 80% 85%, rgba(103, 0, 16, 0.08), transparent 45%)",
           }}
         />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
-          <div className="lg:col-span-7 animate-fade-slide-up">
+        <div className="relative mx-auto grid w-full min-w-0 max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="w-full min-w-0 animate-fade-slide-up lg:col-span-7">
             <Badge
               tone="accent"
-              className="border-white/15 bg-white/10 text-[#f0c7b4]"
+            className="border-accent/15 bg-white/75 text-accent"
             >
-              Winter Collection &apos;26
+              Made for Indian homes
             </Badge>
-            <h1 className="mt-5 font-display text-5xl font-medium leading-[1.04] tracking-tight text-white sm:text-6xl">
-              Tactile objects crafted for unhurried living.
+            <h1 className="mt-5 max-w-3xl break-words font-display text-4xl font-normal leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+              Thoughtful pieces for the Indian home.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75">
-              Small-batch stoneware, dimmable studio lamps, and undyed Peruvian
-              alpaca throws—designed to age gracefully in everyday spaces.
+            <p className="mt-5 min-w-0 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
+              Distinctive décor, warm lighting and everyday textiles, chosen to make home feel more like yours.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link to="/shop">
@@ -101,45 +101,46 @@ export function HomePage() {
                   size="lg"
                   rightIcon={<ArrowRight className="h-4 w-4" />}
                 >
-                  Explore the Collection
+                  Shop all collections
                 </Button>
               </Link>
               <Link to="/shop?category=Ceramics">
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-white/25 bg-white/5 text-white hover:bg-white/12 hover:border-white/40"
+                  className="border-border-strong bg-white/70 text-ink hover:bg-white hover:border-accent/40"
                 >
-                  Shop Ceramics
+                  Explore ceramics
                 </Button>
               </Link>
             </div>
           </div>
 
           {/* Hero showcase card */}
-          <div className="lg:col-span-5">
+          <div className="w-full min-w-0 lg:col-span-5">
             <Link
               to="/product/koto-stoneware-carafe"
-              className="group block overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
+              className="group block w-full min-w-0 overflow-hidden rounded-xl border border-white/80 bg-white p-3 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:p-4"
             >
-              <div className="aspect-[4/4] overflow-hidden rounded-2xl">
+              <div className="aspect-[4/4] overflow-hidden rounded-lg">
                 <ProductVisual
                   artwork="carafe"
                   accentHex="#9C563F"
                   backdrop="#EDE5DA"
+                  image={signatureProduct?.images?.[0]}
                 />
               </div>
               <div className="mt-4 flex items-center justify-between px-1">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.16em] text-[#d9a68f]">
-                    Studio Signature
+                  <p className="text-xs uppercase tracking-[0.14em] text-accent">
+                    A considered favourite
                   </p>
-                  <p className="mt-0.5 font-display text-2xl text-white">
-                    Koto Stoneware Carafe
+                  <p className="mt-0.5 font-display text-2xl text-ink">
+                    {signatureProduct?.name}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-white">
-                  {formatCurrency(149_900)}
+                <span className="text-sm font-semibold text-ink">
+                  {formatCurrency(signatureProduct?.variants[0]?.price ?? 0)}
                 </span>
               </div>
             </Link>
@@ -147,7 +148,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Studio Guarantees */}
+      {/* Store information */}
       <section className="border-b border-border bg-surface">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:grid-cols-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 text-sm">
@@ -168,7 +169,7 @@ export function HomePage() {
               aria-hidden="true"
             />
             <span className="text-ink-muted">
-              Small-batch artisan runs with numbered editions
+              Thoughtful details, made for everyday living
             </span>
           </div>
           <div className="flex items-center gap-3 text-sm">
@@ -177,7 +178,7 @@ export function HomePage() {
               aria-hidden="true"
             />
             <span className="text-ink-muted">
-              30-day home trial &amp; 2-year studio warranty
+              Cash on delivery available at checkout
             </span>
           </div>
         </div>
@@ -187,11 +188,11 @@ export function HomePage() {
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Curated Categories
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+              Shop by category
             </p>
             <h2 className="mt-1.5 font-display text-3xl font-semibold text-ink sm:text-4xl">
-              Shop by Discipline
+              Find your kind of home
             </h2>
           </div>
           <Link
@@ -207,18 +208,19 @@ export function HomePage() {
             <Link
               key={card.category}
               to={`/shop?category=${card.category}`}
-              className="group overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:border-border-strong hover:shadow-md"
+              className="group overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-accent/40"
             >
               <div className="aspect-[4/3] overflow-hidden">
                 <ProductVisual
                   artwork={card.artwork}
                   accentHex={card.hex}
                   backdrop={card.backdrop}
+                  image={CATALOG_PRODUCTS.find((product) => product.category === card.category)?.images?.[0]}
                   className="transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
               <div className="p-4">
-                <h3 className="font-display text-xl font-semibold text-ink">
+                <h3 className="font-display text-xl font-medium text-ink">
                   {card.title}
                 </h3>
                 <p className="mt-0.5 text-xs text-ink-muted">
@@ -235,17 +237,17 @@ export function HomePage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Season Highlights
+              Customer favourites
             </p>
             <h2 className="mt-1.5 font-display text-3xl font-semibold text-ink sm:text-4xl">
-              Featured Objects
+              Pieces for everyday living
             </h2>
           </div>
           <Link
             to="/shop"
             className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-accent"
           >
-            Shop all 12 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Shop all 20 <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
