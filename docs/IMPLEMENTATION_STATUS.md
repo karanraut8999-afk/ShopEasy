@@ -26,11 +26,16 @@
 - Complete admin product create, edit, stock, price, category, status, and deactivate UI.
 - Day 4 backend and database review: traced route mounts, authorization, validation, checkout, order cancellation, and admin status changes against the scope.
 - Made customer and administrator order cancellation race-safe: a conditional status update now claims cancellation once, and the stock restoration runs in the same transaction.
+- Day 5 setup and security review: production JWT secrets are now mandatory, OAuth buttons no longer sign in as a seeded user, and administrator seed credentials must be supplied through environment variables; default demo-account creation was removed from the seed script.
+- Updated README setup steps for two terminals, removed demo passwords from the README and Postman collection, and documented safe local administrator configuration.
+- Added focused environment and OAuth regression tests, raised registration/reset minimum passwords to eight characters, and added API checks for unauthenticated, invalid-token, weak-password, and cross-user order access.
+- Applied scoped npm overrides for patched Prisma CLI transitive dependencies without changing Prisma's major version.
 
 ## Remaining
 
 - Automated browser/mobile viewport verification and performance timing.
 - Payment/OAuth integrations are out of scope and remain intentionally not implemented.
+- OAuth remains unavailable until provider credentials and a real callback flow are configured; the UI now fails safely rather than authenticating as a demo user.
 - Production migration deployment still needs a database-specific review before use.
 - The inspected `Backend/prisma/dev.db` has no `_prisma_migrations` table; the repository contains baseline and product-image migration files. Confirm the runtime database URL and migration parity before applying migrations in another environment.
 - Monetary columns are declared as Prisma `Float` and SQLite `REAL`. The 20 inspected product prices and 38 variant prices are integer-valued paise, and application input/cart helpers enforce integer paise; schema-level integer enforcement remains a follow-up consideration.
@@ -46,13 +51,23 @@
 - Day 4 `npm run build`: passed.
 - Day 4 `npx prisma validate --schema=Backend/prisma/schema.prisma`: passed.
 - Day 4 database inspection: 20 products, 38 variants, and no fractional paise values in the inspected local database.
+- Day 5 `npm install --ignore-scripts`: updated the lockfile and resolved Prisma CLI transitive dependencies; npm reported zero vulnerabilities.
+- Day 5 `npm run db:generate`: passed with Prisma Client 6.19.3.
+- Day 5 `npm run db:seed`: passed after configuring a local administrator in the ignored `.env`; a local sign-in smoke returned HTTP 200 with role `ADMIN` and did not print the token or password.
+- Day 5 `npm run typecheck`: passed.
+- Day 5 `npm run typecheck:backend`: passed.
+- Day 5 `npm test`: 33 tests passed across 11 files.
+- Day 5 `npm run build`: passed.
+- Day 5 `npx prisma validate --schema=Backend/prisma/schema.prisma`: passed.
+- Day 5 `npm audit --audit-level=moderate`: passed with zero vulnerabilities.
+- Day 5 environment check: `.env` is ignored and not tracked by Git; configured values were not printed or committed.
 
 ## Known Issues
 
 - Prisma uses SQLite. The inspected local database was not created through the checked-in migration history; the active runtime database target should be confirmed before deployment.
-- Social login still depends on demo credentials.
+- Earlier public commits contain development-only demo credential code; the current branch removes those built-in credentials, but public Git history was not rewritten.
 - Automated browser/mobile viewport verification has not been executed.
 - Prisma `Float`/SQLite `REAL` declarations do not enforce whole-paise values at the database layer, even though current stored prices and application inputs are integer paise.
 
 ## Exact Next Action
-Day 4 backend/database review is complete. Continue with the next scheduled project day from the execution plan; keep production migration rollout and automated browser/mobile viewport review as explicit follow-up work.
+Core setup, Day 4 backend/database review, and Day 5 validation/security checks are complete. Before real deployment, configure unique production secrets and admin credentials, review the active database migration path, and complete a browser/mobile acceptance pass with screenshots.
