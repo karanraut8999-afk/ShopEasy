@@ -13,6 +13,11 @@ ShopEasy is a full-stack TypeScript e-commerce application built with React, Exp
 - Low-stock reporting and sales totals excluding cancelled orders
 - OAuth provider buttons fail safely until a real provider integration is configured
 
+## Architecture diagram 
+
+- [![Architecture diagram of karanraut8999-afk/shopeasy]
+(https://gitdiagram.com/karanraut8999-afk/shopeasy/diagram.png)](https://gitdiagram.com/karanraut8999-afk/shopeasy?utm_source=readme&utm_medium=picture)
+
 ## Run Locally
 
 ```powershell
