@@ -45,7 +45,11 @@ export const CartDrawer = memo(function CartDrawer() {
               Taxes and promo codes calculated at checkout.
             </p>
             <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <Button variant="outline" onClick={handleViewCart}>
+              <Button
+                variant="outline"
+                className="border-2 border-accent bg-surface-muted font-semibold text-accent hover:bg-[#DDE8DD]"
+                onClick={handleViewCart}
+              >
                 View Bag
               </Button>
               <Button

@@ -7,46 +7,45 @@ export const Footer = memo(function Footer() {
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="rounded-xl border border-border-strong bg-canvas p-5 sm:col-span-2 xl:col-span-1">
             <BrandMark showTagline />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
+            <p className="mt-4 max-w-sm text-sm font-medium leading-relaxed text-ink">
               Thoughtfully crafted homeware, architectural lighting, and natural textiles made in small studio runs for enduring everyday rituals.
             </p>
-          </div>
+          </section>
 
-          <div className="grid grid-cols-2 gap-8 lg:col-span-4">
-            <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-ink">
-                Shop
-              </h3>
-              <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-                <li><Link to="/shop" className="hover:text-ink">All collections</Link></li>
-                <li><Link to="/shop?category=Ceramics" className="hover:text-ink">Ceramics</Link></li>
-                <li><Link to="/shop?category=Lighting" className="hover:text-ink">Lighting</Link></li>
-                <li><Link to="/shop?category=Textiles" className="hover:text-ink">Textiles</Link></li>
-                <li><Link to="/shop?category=Objects" className="hover:text-ink">Home accents</Link></li>
-              </ul>
-            </div>
+          <section className="rounded-xl border border-border-strong bg-surface-muted p-5">
+            <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
+              Shop
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm font-semibold text-ink">
+              <li><Link to="/shop" className="transition-colors hover:text-accent">All collections</Link></li>
+              <li><Link to="/shop?category=Ceramics" className="transition-colors hover:text-accent">Ceramics</Link></li>
+              <li><Link to="/shop?category=Lighting" className="transition-colors hover:text-accent">Lighting</Link></li>
+              <li><Link to="/shop?category=Textiles" className="transition-colors hover:text-accent">Textiles</Link></li>
+              <li><Link to="/shop?category=Objects" className="transition-colors hover:text-accent">Home accents</Link></li>
+            </ul>
+          </section>
 
-            <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-ink">
-                Your account
-              </h3>
-              <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-                <li><Link to="/account" className="hover:text-ink">Account details</Link></li>
-                <li><Link to="/wishlist" className="hover:text-ink">Saved items</Link></li>
-                <li><Link to="/cart" className="hover:text-ink">Shopping cart</Link></li>
-                <li><Link to="/login" className="hover:text-ink">Sign in</Link></li>
-              </ul>
-            </div>
-          </div>
+          <section className="rounded-xl border border-border-strong bg-surface-muted p-5">
+            <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
+              Your account
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm font-semibold text-ink">
+              <li><Link to="/account" className="transition-colors hover:text-accent">Account details</Link></li>
+              <li><Link to="/wishlist" className="transition-colors hover:text-accent">Saved items</Link></li>
+              <li><Link to="/cart" className="transition-colors hover:text-accent">Shopping cart</Link></li>
+              <li><Link to="/login" className="transition-colors hover:text-accent">Sign in</Link></li>
+              <li><Link to="/register" className="transition-colors hover:text-accent">Create account</Link></li>
+            </ul>
+          </section>
 
-          <section aria-labelledby="customer-care-title" className="rounded-lg border border-border bg-surface-muted p-5 sm:col-span-2 lg:col-span-4">
-            <h3 id="customer-care-title" className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+          <section aria-labelledby="customer-care-title" className="rounded-xl border border-border-strong bg-surface-muted p-5">
+            <h3 id="customer-care-title" className="text-sm font-bold uppercase tracking-[0.14em] text-ink">
               Customer care
             </h3>
-            <div className="mt-4 space-y-3 text-sm text-ink-muted">
+            <div className="mt-4 space-y-3 text-sm font-medium text-ink">
               <p>Orders &amp; delivery</p>
               <a className="inline-flex items-center gap-2 font-medium text-ink hover:text-accent" href="mailto:orders@shopeasy.in">
                 <Mail className="h-4 w-4" aria-hidden="true" />

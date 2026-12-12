@@ -75,7 +75,7 @@ export const ProductCard = memo(function ProductCard({
   return (
     <article
       onMouseEnter={handleMouseEnter}
-      className="group flex flex-col"
+      className="group flex flex-col rounded-2xl border border-border bg-surface p-3 shadow-sm transition-shadow hover:shadow-md sm:p-4"
     >
       <div className="relative overflow-hidden rounded-lg border border-border bg-surface-muted">
         <Link
@@ -95,7 +95,7 @@ export const ProductCard = memo(function ProductCard({
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between">
           <div>
             {product.badge && (
-              <Badge tone={product.badge === "New" ? "dark" : "accent"}>
+              <Badge tone={product.badge === "New" ? "dark" : "accent"} className="border-white/80 bg-white text-ink shadow-sm">
                 {product.badge}
               </Badge>
             )}
@@ -109,8 +109,8 @@ export const ProductCard = memo(function ProductCard({
             }
             aria-pressed={wishlisted}
             className={cn(
-              "pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-surface/90 backdrop-blur-xs transition-all cursor-pointer",
-              wishlisted ? "text-accent" : "text-ink-muted hover:text-ink",
+              "pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-all cursor-pointer",
+              wishlisted ? "border-accent bg-accent text-white" : "text-ink-muted hover:bg-surface-muted hover:text-ink",
             )}
           >
             <Heart
@@ -126,7 +126,7 @@ export const ProductCard = memo(function ProductCard({
             type="button"
             disabled={outOfStock}
             onClick={handleQuickAdd}
-            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-3 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-border-strong disabled:text-ink-muted cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {outOfStock ? "Out of stock" : "Quick add"}
@@ -140,7 +140,7 @@ export const ProductCard = memo(function ProductCard({
                 onQuickView(product);
               }}
               aria-label={`Quick view ${product.name}`}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:border-accent/40 cursor-pointer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink hover:border-accent/40 hover:bg-surface-muted cursor-pointer"
             >
               <Eye className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -149,11 +149,11 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       {/* Product meta */}
-      <div className="mt-3 flex flex-col gap-1.5">
+      <div className="mt-3 flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
           <Link
             to={`/product/${product.slug}`}
-            className="font-medium text-sm text-ink transition-colors hover:text-accent"
+            className="font-semibold text-base text-ink transition-colors hover:text-accent"
           >
             {product.name}
           </Link>
@@ -169,7 +169,7 @@ export const ProductCard = memo(function ProductCard({
           </div>
         </div>
 
-        <p className="text-xs text-ink-muted">{product.subtitle}</p>
+        <p className="text-sm leading-relaxed text-ink-muted">{product.subtitle}</p>
 
         {/* Swatches + rating */}
         <div className="mt-1 flex items-center justify-between gap-2">

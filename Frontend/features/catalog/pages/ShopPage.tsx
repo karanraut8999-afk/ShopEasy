@@ -135,10 +135,10 @@ export function ShopPage() {
                 updateParam({ category: cat === "All" ? null : cat })
               }
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                "relative min-h-10 rounded-full border px-4 py-2 pb-3 text-sm font-semibold transition-colors cursor-pointer after:absolute after:bottom-0 after:left-1/2 after:h-1 after:-translate-x-1/2 after:rounded-full after:transition-all",
                 category === cat
-                  ? "border-ink bg-ink text-canvas"
-                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink",
+                  ? "border-accent bg-surface-muted text-accent after:w-10 after:bg-accent"
+                  : "border-border bg-surface text-ink-muted after:w-0 hover:border-accent/50 hover:bg-surface-muted hover:text-ink",
               )}
             >
               {cat}
@@ -220,6 +220,7 @@ export function ShopPage() {
               ) : undefined
             }
             containerClassName="w-full sm:w-64"
+            className="border-2 border-[#1687FF] shadow-[0_0_0_2px_rgba(22,135,255,0.10)] focus:border-[#1687FF] focus:ring-2 focus:ring-[#1687FF]/20"
           />
 
           <Select

@@ -265,7 +265,7 @@ export function RegisterPage() {
               loadingText="Creating account..."
               rightIcon={<ArrowRight className="h-4 w-4" />}
             >
-              Create Atelier account
+              Create account
             </Button>
           </form>
         </div>

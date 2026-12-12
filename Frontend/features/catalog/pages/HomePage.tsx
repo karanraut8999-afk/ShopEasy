@@ -70,13 +70,13 @@ export function HomePage() {
   return (
     <div className="pb-16">
       {/* Editorial Hero */}
-      <section className="relative overflow-hidden border-b border-border bg-[#F4F0EA] text-[#072835]">
+      <section className="relative overflow-hidden border-b border-border bg-canvas text-ink">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.85), transparent 48%), radial-gradient(circle at 80% 85%, rgba(103, 0, 16, 0.08), transparent 45%)",
+              "radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.85), transparent 48%), radial-gradient(circle at 80% 85%, rgba(49, 91, 69, 0.10), transparent 45%)",
           }}
         />
 
