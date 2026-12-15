@@ -97,9 +97,9 @@ export function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link to="/shop">
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   size="lg"
-                  rightIcon={<ArrowRight className="h-4 w-4" />}
+                  rightIcon={<ArrowRight className="border-border-strong bg-white/70 text-ink hover:bg-white hover:border-accent/40" />}
                 >
                   Shop all collections
                 </Button>

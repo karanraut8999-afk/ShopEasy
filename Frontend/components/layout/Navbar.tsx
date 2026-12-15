@@ -53,10 +53,8 @@ export const Navbar = memo(function Navbar() {
   return (
     <header className="relative z-40 border-b border-border bg-canvas">
       {/* Announcement strip */}
-      <div className="bg-canvas px-3 py-1.5 text-center text-[10px] font-bold leading-relaxed tracking-[0.02em] text-white sm:px-4 sm:text-xs">
-        <span className="inline-block rounded-sm bg-accent px-2 py-0.5 shadow-sm">
-          Free express delivery across India on orders over {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)}
-        </span>
+      <div className="bg-[#2c241e] px-3 py-1.5 text-center text-[11px] font-medium leading-relaxed tracking-[0.02em] text-[#f5efe6] sm:px-4 sm:text-xs">
+        Free shipping on orders over {formatCurrency(FREE_SHIPPING_THRESHOLD_PAISE)}
       </div>
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -91,9 +89,9 @@ export const Navbar = memo(function Navbar() {
                     ? location.pathname === "/shop" && !category
                     : isActive;
                 return cn(
-                  "relative rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors after:absolute after:bottom-[-9px] after:left-1/2 after:h-1 after:-translate-x-1/2 after:rounded-full after:transition-all focus-visible:outline-offset-2",
+                  "relative cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold transition-all after:absolute after:bottom-[-9px] after:left-1/2 after:h-1 after:-translate-x-1/2 after:rounded-full after:transition-all focus-visible:outline-offset-2",
                   active
-                    ? "bg-surface-muted text-accent after:w-10 after:bg-accent"
+                    ? "bg-[#ede5d8] text-[#2c4a6e] shadow-xs after:w-9 after:bg-gradient-to-r after:from-[#2c4a6e] after:to-[#a86444]"
                     : "text-ink-muted after:w-0 hover:bg-surface-muted hover:text-ink",
                 );
               }}
@@ -162,14 +160,14 @@ export const Navbar = memo(function Navbar() {
               <Link
                 to="/login"
                 aria-label="Sign in"
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border-strong bg-white px-3.5 text-sm font-semibold text-ink shadow-xs transition-colors hover:bg-surface-muted"
               >
                 <User className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Sign in</span>
               </Link>
               <Link
                 to="/register"
-                className="hidden h-11 items-center rounded-xl bg-accent px-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-accent-hover md:inline-flex"
+                className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flex"
               >
                 Create account
               </Link>
@@ -180,7 +178,7 @@ export const Navbar = memo(function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label={`Open cart (${totals.itemCount} items)`}
-            className="relative inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover cursor-pointer"
+            className="relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#a86444] px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#8f5337]"
           >
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Bag</span>

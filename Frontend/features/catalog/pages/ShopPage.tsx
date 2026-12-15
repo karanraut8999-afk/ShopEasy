@@ -135,10 +135,10 @@ export function ShopPage() {
                 updateParam({ category: cat === "All" ? null : cat })
               }
               className={cn(
-                "relative min-h-10 rounded-full border px-4 py-2 pb-3 text-sm font-semibold transition-colors cursor-pointer after:absolute after:bottom-0 after:left-1/2 after:h-1 after:-translate-x-1/2 after:rounded-full after:transition-all",
+                "relative min-h-9 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:-translate-x-1/2 after:rounded-full after:transition-all",
                 category === cat
-                  ? "border-accent bg-surface-muted text-accent after:w-10 after:bg-accent"
-                  : "border-border bg-surface text-ink-muted after:w-0 hover:border-accent/50 hover:bg-surface-muted hover:text-ink",
+                  ? "border-[#2c241e] bg-[#2c241e] text-white shadow-xs after:w-7 after:bg-gradient-to-r after:from-[#2c4a6e] after:to-[#a86444]"
+                  : "border-[#d8cdbc] bg-white/90 text-ink after:w-0 hover:border-[#a86444] hover:bg-white hover:text-[#2c4a6e]",
               )}
             >
               {cat}
@@ -245,7 +245,7 @@ export function ShopPage() {
       {/* Main grid: desktop sidebar + product grid */}
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-28 rounded-2xl border border-border bg-surface p-5">
+          <div className="sticky top-28 rounded-2xl border border-[#dfd4c3] bg-[#ede5d8] p-5 shadow-xs">
             {filterControls}
           </div>
         </aside>

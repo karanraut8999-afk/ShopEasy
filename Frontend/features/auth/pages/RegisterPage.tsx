@@ -264,6 +264,7 @@ export function RegisterPage() {
               isLoading={isSubmitting || isRegisterPending}
               loadingText="Creating account..."
               rightIcon={<ArrowRight className="h-4 w-4" />}
+              className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1"
             >
               Create account
             </Button>
