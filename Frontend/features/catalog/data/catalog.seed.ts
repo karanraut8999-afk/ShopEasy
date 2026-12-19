@@ -5,7 +5,7 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_carafe_01",
     slug: "koto-stoneware-carafe",
-    name: "Kashi Surahi",
+    name: "Water Jar",
     subtitle: "Wheel-thrown stoneware · 950 ml",
     category: "Ceramics",
     artwork: "carafe",
@@ -75,7 +75,7 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_lamp_02",
     slug: "solis-dome-table-lamp",
-    name: "Saanjh Dome Lamp",
+    name: "Perfect Home Floor lamp",
     subtitle: "Brushed aluminium · warm 2700 K",
     category: "Lighting",
     artwork: "lamp",
@@ -126,7 +126,7 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_throw_03",
     slug: "alpaca-herringbone-throw",
-    name: "Pashm Oon Throw",
+    name: "KART kingdom Blanket",
     subtitle: "Merino and alpaca weave · 140 × 200 cm",
     category: "Textiles",
     artwork: "throw",
@@ -183,7 +183,7 @@ const SEED_PRODUCTS: readonly Product[] = [
   {
     id: "prod_kettle_04",
     slug: "atelier-pour-over-kettle",
-    name: "Neel Dhaara Kettle",
+    name: "Unique Style Kettle",
     subtitle: "Precision gooseneck pour-over · 800 ml",
     category: "Objects",
     artwork: "kettle",
