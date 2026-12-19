@@ -31,7 +31,7 @@ export function migrateLegacyCartItems(value: unknown): CartLineItem[] {
         productId: product.id,
         slug: product.slug,
         name: product.name,
-        artwork: product.artwork,
+        artwork: product.images?.[0]?.src ?? product.artwork,
         backdrop: product.backdrop,
         variantId: variant.id,
         variantName: variant.name,

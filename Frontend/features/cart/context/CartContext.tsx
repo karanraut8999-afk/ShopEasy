@@ -237,7 +237,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             productId: product.id,
             slug: product.slug,
             name: product.name,
-            artwork: product.artwork,
+            artwork: product.images?.[0]?.src ?? product.artwork,
             backdrop: product.backdrop,
             variantId: variant.id,
             variantName: variant.name,
@@ -252,7 +252,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const next = [...prev];
         const current = next[existingIndex];
         targetQty = Math.min(current.quantity + quantity, variant.stock);
-        next[existingIndex] = { ...current, quantity: targetQty };
+        next[existingIndex] = {
+          ...current,
+          artwork: product.images?.[0]?.src ?? current.artwork,
+          quantity: targetQty,
+        };
         return next;
       });
 

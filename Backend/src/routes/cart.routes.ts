@@ -26,7 +26,16 @@ async function buildCartResponse(userId: string) {
       items: {
         include: {
           variant: {
-            include: { product: true },
+            include: {
+              product: {
+                include: {
+                  images: {
+                    orderBy: { position: "asc" },
+                    take: 1,
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -37,7 +46,8 @@ async function buildCartResponse(userId: string) {
     productId: row.variant.product.id,
     slug: row.variant.product.slug,
     name: row.variant.product.name,
-    artwork: row.variant.product.artwork,
+    artwork:
+      row.variant.product.images[0]?.src ?? row.variant.product.artwork,
     backdrop: row.variant.product.backdrop,
     variantId: row.variant.id,
     variantName: row.variant.name,
