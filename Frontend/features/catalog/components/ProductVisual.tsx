@@ -180,6 +180,13 @@ export const ProductVisual = memo(function ProductVisual({
         ? "scale-90 -rotate-3"
         : "scale-100";
 
+  const artworkIsUrl =
+    typeof artwork === "string" &&
+    (artwork.startsWith("http://") ||
+      artwork.startsWith("https://") ||
+      artwork.startsWith("data:image/") ||
+      artwork.startsWith("/"));
+
   return (
     <div
       className={cn(
@@ -190,10 +197,10 @@ export const ProductVisual = memo(function ProductVisual({
         background: `radial-gradient(circle at 30% 25%, #ffffffaa, transparent 60%), ${backdrop}`,
       }}
     >
-      {image ? (
+      {image || artworkIsUrl ? (
         <img
-          src={image.src}
-          alt={image.alt}
+          src={image?.src ?? artwork}
+          alt={image?.alt ?? "Product image"}
           className="h-full w-full object-cover"
           loading="lazy"
         />

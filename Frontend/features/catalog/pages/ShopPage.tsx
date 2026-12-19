@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SUBCATEGORIES } from "../data/subcategories";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import {
@@ -11,6 +12,7 @@ import {
   Select,
 } from "@/components/ui";
 import { useDebounce, useQuery } from "@/hooks";
+import { adminService } from "@/services/admin.service";
 import { catalogService } from "@/services/catalog.service";
 import { cn } from "@/utils/cn";
 import { ProductCard } from "../components/ProductCard";
@@ -21,7 +23,7 @@ import type {
   ProductSort,
 } from "../types/product.types";
 
-const CATEGORIES: ReadonlyArray<ProductCategory | "All"> = [
+const DEFAULT_CATEGORIES: ReadonlyArray<ProductCategory | "All"> = [
   "All",
   "Ceramics",
   "Lighting",
@@ -45,6 +47,22 @@ const PRICE_CAPS = [
 export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [dynamicCategories, setDynamicCategories] = useState<string[]>([
+    ...DEFAULT_CATEGORIES,
+  ]);
+
+  useEffect(() => {
+    adminService
+      .getCategories()
+      .then((res) => {
+        if (res.categories.length > 0) {
+          setDynamicCategories(["All", ...res.categories.map((c) => c.name)]);
+        }
+      })
+      .catch(() => {
+        // Keep defaults if API unavailable
+      });
+  }, []);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
     null,
   );
@@ -127,7 +145,7 @@ export function ShopPage() {
           Category
         </p>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
+          {dynamicCategories.map((cat) => (
             <button
               key={cat}
               type="button"
@@ -171,7 +189,34 @@ export function ShopPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Amazon-inspired Subcategory Strip */}
+      <div className="mb-6 flex items-center gap-4 overflow-x-auto pb-2">
+        {SUBCATEGORIES.filter(
+          (sub) => category === "All" || sub.parentCategory === category,
+        ).map((sub) => (
+          <button
+            key={sub.id}
+            type="button"
+            onClick={() =>
+              updateParam({ category: sub.parentCategory, search: sub.query })
+            }
+            className="group flex shrink-0 cursor-pointer flex-col items-center gap-2 text-center"
+          >
+            <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-[#dfd4c3] bg-surface p-0.5 transition-transform group-hover:scale-105 group-hover:border-[#2c4a6e]">
+              <img
+                src={sub.image}
+                alt={sub.label}
+                className="h-full w-full rounded-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <span className="max-w-20 text-xs font-medium text-ink group-hover:text-[#2c4a6e]">
+              {sub.label}
+            </span>
+          </button>
+        ))}
+      </div>
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
         <div>
@@ -317,7 +362,7 @@ export function ShopPage() {
               </p>
               <Button
                 variant="primary"
-                className="mt-6"
+                className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1"
                 onClick={clearAllFilters}
               >
                 Clear filters

@@ -148,7 +148,7 @@ export const productCreateSchema = z.object({
   name: z.string().trim().min(2).max(160),
   subtitle: z.string().trim().min(1).max(240),
   categoryId: z.string().trim().min(1),
-  artwork: z.string().trim().min(1).max(240),
+  artwork: z.string().trim().min(1).max(2_500_000),
   backdrop: z.string().trim().min(1).max(240),
   price: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   compareAtPrice: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).nullable().optional(),
@@ -159,6 +159,7 @@ export const productCreateSchema = z.object({
   shippingNote: z.string().trim().min(1).max(500),
   featured: z.boolean().optional(),
   isActive: z.boolean().optional(),
+  images: z.array(z.string().trim().min(1).max(2_500_000)).max(5).optional(),
   variants: z.array(productVariantInputSchema).min(1),
 });
 

@@ -1,4 +1,5 @@
-import { memo, useCallback, useState, type FormEvent } from "react";
+import { memo, useCallback, useEffect, useState, type FormEvent } from "react";
+import { adminService } from "@/services/admin.service";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Drawer } from "@/components/ui";
@@ -39,6 +40,30 @@ export const Navbar = memo(function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [navLinks, setNavLinks] = useState<
+    Array<{ to: string; label: string; end: boolean }>
+  >([...NAV_LINKS]);
+
+  useEffect(() => {
+    adminService
+      .getCategories()
+      .then((res) => {
+        if (res.categories.length > 0) {
+          setNavLinks([
+            { to: "/", label: "Home", end: true },
+            { to: "/shop", label: "Shop", end: false },
+            ...res.categories.map((c) => ({
+              to: `/shop?category=${encodeURIComponent(c.name)}`,
+              label: c.name,
+              end: false,
+            })),
+          ]);
+        }
+      })
+      .catch(() => {
+        // keep defaults
+      });
+  }, []);
 
   const handleSearchSubmit = useCallback(
     (e: FormEvent) => {
@@ -76,7 +101,7 @@ export const Navbar = memo(function Navbar() {
 
         {/* Center: desktop navigation */}
         <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <NavLink
               key={item.label}
               to={item.to}
@@ -225,7 +250,7 @@ export const Navbar = memo(function Navbar() {
         size="sm"
       >
         <nav className="flex flex-col gap-1">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
               key={item.label}
               to={item.to}

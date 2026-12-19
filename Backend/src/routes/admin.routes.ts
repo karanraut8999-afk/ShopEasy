@@ -17,6 +17,7 @@ adminRouter.get("/products", async (_req, res) => {
       category: true,
       variants: true,
       reviews: true,
+      images: { orderBy: { position: "asc" } },
     },
   });
   res.json({
@@ -29,6 +30,12 @@ adminRouter.get("/products", async (_req, res) => {
       categoryId: product.categoryId,
       artwork: product.artwork,
       backdrop: product.backdrop,
+      images: product.images.map((image) => ({
+        id: image.id,
+        src: image.src,
+        alt: image.alt,
+        position: image.position,
+      })),
       price: product.price,
       compareAtPrice: product.compareAtPrice ?? undefined,
       badge: product.badge ?? undefined,

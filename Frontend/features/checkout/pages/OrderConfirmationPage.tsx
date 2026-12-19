@@ -16,7 +16,7 @@ export function OrderConfirmationPage() {
           Order not found
         </h1>
         <Link to="/shop" className="mt-6 inline-block">
-          <Button variant="primary">Continue Shopping</Button>
+          <Button variant="primary" >Continue Shopping</Button>
         </Link>
       </div>
     );
@@ -82,12 +82,14 @@ export function OrderConfirmationPage() {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link to="/account" className="flex-1">
-            <Button variant="primary" fullWidth>
+            <Button variant="primary" fullWidth
+            className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1">
               View Order History
             </Button>
           </Link>
           <Link to="/shop" className="flex-1">
-            <Button variant="outline" fullWidth>
+            <Button variant="outline" fullWidth
+            className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1">
               Continue Shopping
             </Button>
           </Link>

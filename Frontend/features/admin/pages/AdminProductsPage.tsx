@@ -12,12 +12,27 @@ import {
   rupeesToPaise,
 } from "@/features/cart/utils/cartMath";
 import { appendAuditLog } from "../utils/adminAutomation";
+import { SUBCATEGORIES } from "@/features/catalog/data/subcategories";
+
+const CUSTOM_SUBCATS_KEY = "shopeasy.admin.subcategories.v1";
+
+function getAllSubcategories() {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_SUBCATS_KEY);
+    const custom = raw ? (JSON.parse(raw) as typeof SUBCATEGORIES) : [];
+    return [...SUBCATEGORIES, ...(Array.isArray(custom) ? custom : [])];
+  } catch {
+    return SUBCATEGORIES;
+  }
+}
 
 interface VariantFormRow {
   id?: string;
   name: string;
   sku: string;
+  price: string;
   stock: string;
+  colorHex: string;
 }
 
 interface ProductForm {
@@ -25,8 +40,15 @@ interface ProductForm {
   slug: string;
   subtitle: string;
   categoryId: string;
+  subcategory: string;
   price: string;
   isActive: boolean;
+  artwork: string;
+  images: string[];
+  description: string;
+  materials: string;
+  care: string;
+  shippingNote: string;
   variants: VariantFormRow[];
 }
 
@@ -35,10 +57,25 @@ const emptyForm: ProductForm = {
   slug: "",
   subtitle: "",
   categoryId: "",
+  subcategory: "",
   price: "",
   isActive: true,
-  variants: [{ name: "Standard", sku: "", stock: "0" }],
+  artwork: "vase",
+  images: [],
+  description: "",
+  materials: "",
+  care: "",
+  shippingNote: "Standard delivery.",
+  variants: [{ name: "Standard", sku: "", price: "", stock: "0", colorHex: "#8B7355" }],
 };
+
+function toWebLinkName(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 type SortField = "name" | "price" | "stock";
 type SortDir = "asc" | "desc";
@@ -48,7 +85,10 @@ export function AdminProductsPage() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminProduct | null>(null);
-  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [form, setForm] = useState<ProductForm>({
+    ...emptyForm,
+    images: ["", "", "", "", ""],
+  });
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
@@ -76,29 +116,73 @@ export function AdminProductsPage() {
     setForm({
       ...emptyForm,
       categoryId: categories[0]?.id ?? "",
-      variants: [{ name: "Standard", sku: `SKU-${Date.now()}`, stock: "0" }],
+      images: ["", "", "", "", ""],
+      variants: [
+        {
+          name: "Standard",
+          sku: `ITEM-${Date.now().toString().slice(-6)}`,
+          price: "",
+          stock: "0",
+          colorHex: "#8B7355",
+        },
+      ],
     });
     setModalOpen(true);
   };
 
   const openEdit = (product: AdminProduct) => {
     setEditing(product);
+    const dbImages = (product.images ?? [])
+      .slice()
+      .sort((a, b) => a.position - b.position)
+      .map((img) => img.src);
+    const fallbackImg =
+      product.artwork &&
+      (product.artwork.startsWith("http") ||
+        product.artwork.startsWith("data:image/") ||
+        product.artwork.startsWith("/"))
+        ? [product.artwork]
+        : [];
+    const existingImages = dbImages.length > 0 ? dbImages : fallbackImg;
     setForm({
       name: product.name,
       slug: product.slug,
       subtitle: product.subtitle,
       categoryId: product.categoryId,
+      subcategory: "",
       price: String(product.price / PAISE_PER_RUPEE),
       isActive: product.isActive !== false,
+      artwork: product.artwork || "vase",
+      images: [
+        existingImages[0] ?? "",
+        existingImages[1] ?? "",
+        existingImages[2] ?? "",
+        existingImages[3] ?? "",
+        existingImages[4] ?? "",
+      ],
+      description: product.description || "",
+      materials: product.materials || "",
+      care: product.care || "",
+      shippingNote: product.shippingNote || "Standard delivery.",
       variants:
         product.variants.length > 0
           ? product.variants.map((v) => ({
               id: v.id,
               name: v.name,
               sku: v.sku,
+              price: String(v.price / PAISE_PER_RUPEE),
               stock: String(v.stock),
+              colorHex: "#8B7355",
             }))
-          : [{ name: "Standard", sku: `SKU-${Date.now()}`, stock: "0" }],
+          : [
+              {
+                name: "Standard",
+                sku: `ITEM-${Date.now().toString().slice(-6)}`,
+                price: String(product.price / PAISE_PER_RUPEE),
+                stock: "0",
+                colorHex: "#8B7355",
+              },
+            ],
     });
     setModalOpen(true);
   };
@@ -109,27 +193,49 @@ export function AdminProductsPage() {
       ? rupeesToPaise(priceRupees)
       : Number.NaN;
 
-    const parsedVariants = form.variants.map((v) => ({
-      id: v.id,
-      name: v.name.trim() || "Standard",
-      colorHex: "#8B7355",
-      sku: v.sku.trim() || `SKU-${Date.now()}`,
-      price,
-      stock: Number(v.stock),
-    }));
+    const parsedVariants = form.variants.map((v, idx) => {
+      const vPriceRupees = Number(v.price || form.price);
+      const vPrice = Number.isFinite(vPriceRupees)
+        ? rupeesToPaise(vPriceRupees)
+        : price;
+      return {
+        id: v.id,
+        name: v.name.trim() || `Option ${idx + 1}`,
+        colorHex: /^#[0-9A-Fa-f]{6}$/.test(v.colorHex) ? v.colorHex : "#8B7355",
+        sku: v.sku.trim() || `ITEM-${Date.now().toString().slice(-6)}-${idx + 1}`,
+        price: Number.isSafeInteger(vPrice) ? vPrice : price,
+        stock: Number(v.stock),
+      };
+    });
 
     const invalidStock = parsedVariants.some(
       (v) => !Number.isInteger(v.stock) || v.stock < 0,
     );
 
+    const selectedCategoryName =
+      categories.find((c) => c.id === form.categoryId)?.name ?? "";
+    const availableSubs = getAllSubcategories().filter(
+      (s) => s.parentCategory.toLowerCase() === selectedCategoryName.toLowerCase(),
+    );
+    const validImages = form.images.map((s) => s.trim()).filter(Boolean);
     if (
       !form.name.trim() ||
       !form.slug.trim() ||
       !form.categoryId ||
+      (availableSubs.length > 0 && !form.subcategory && !editing) ||
       !Number.isSafeInteger(price) ||
-      invalidStock
+      invalidStock ||
+      validImages.length === 0
     ) {
-      notify({ tone: "error", title: "Please enter valid product details" });
+      notify({
+        tone: "error",
+        title:
+          validImages.length === 0
+            ? "Image 1 (Primary Image) is required"
+            : availableSubs.length > 0 && !form.subcategory && !editing
+              ? "Please select a Subcategory"
+              : "Please fill all required product fields",
+      });
       return;
     }
 
@@ -140,15 +246,16 @@ export function AdminProductsPage() {
         name: form.name.trim(),
         subtitle: form.subtitle.trim() || form.name.trim(),
         categoryId: form.categoryId,
-        artwork: editing?.artwork ?? "vase",
+        artwork: validImages[0] || form.artwork.trim() || "vase",
+        images: validImages.length > 0 ? validImages : undefined,
         backdrop: editing?.backdrop ?? "warm",
         price,
         compareAtPrice: editing?.compareAtPrice ?? null,
         badge: editing?.badge ?? null,
-        description: editing?.description ?? "ShopEasy product.",
-        materials: editing?.materials ?? "Product material",
-        care: editing?.care ?? "Follow care instructions.",
-        shippingNote: editing?.shippingNote ?? "Standard delivery.",
+        description: form.description.trim() || "ShopEasy product.",
+        materials: form.materials.trim() || "Product material",
+        care: form.care.trim() || "Follow care instructions.",
+        shippingNote: form.shippingNote.trim() || "Standard delivery.",
         featured: editing?.featured ?? false,
         isActive: form.isActive,
         variants: parsedVariants,
@@ -504,12 +611,19 @@ export function AdminProductsPage() {
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
-            label="Name"
+            label="Product Name"
             value={form.name}
-            onChange={(event) => setForm({ ...form, name: event.target.value })}
+            onChange={(event) => {
+              const name = event.target.value;
+              setForm((prev) => ({
+                ...prev,
+                name,
+                slug: editing ? prev.slug : toWebLinkName(name),
+              }));
+            }}
           />
           <Input
-            label="Slug"
+            label="Web Link Name"
             value={form.slug}
             onChange={(event) => setForm({ ...form, slug: event.target.value })}
           />
@@ -522,14 +636,38 @@ export function AdminProductsPage() {
             }
           />
           <Select
-            label="Category"
+            label="Category *"
             value={form.categoryId}
             options={categories.map((category) => ({
               value: category.id,
               label: category.name,
             }))}
             onChange={(event) =>
-              setForm({ ...form, categoryId: event.target.value })
+              setForm({
+                ...form,
+                categoryId: event.target.value,
+                subcategory: "",
+              })
+            }
+          />
+          <Select
+            label="Subcategory *"
+            value={form.subcategory}
+            options={[
+              { value: "", label: "Select subcategory..." },
+              ...getAllSubcategories()
+                .filter(
+                  (s) =>
+                    s.parentCategory.toLowerCase() ===
+                    (
+                      categories.find((c) => c.id === form.categoryId)?.name ??
+                      ""
+                    ).toLowerCase(),
+                )
+                .map((s) => ({ value: s.label, label: s.label })),
+            ]}
+            onChange={(event) =>
+              setForm({ ...form, subcategory: event.target.value })
             }
           />
           <Input
@@ -552,17 +690,166 @@ export function AdminProductsPage() {
             }
           />
 
-          <div className="sm:col-span-2 space-y-2 border-t border-border pt-3">
+          <div className="sm:col-span-2 space-y-2.5 border-t border-border pt-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              Variant Stock (Exact Target Quantities)
+              Product Images (Image 1 Required, Images 2–5 Optional)
             </p>
+            <div className="grid gap-2 sm:grid-cols-1">
+              {[0, 1, 2, 3, 4].map((slotIdx) => {
+                const slotVal = form.images[slotIdx] ?? "";
+                const hasPreview =
+                  slotVal.startsWith("http") ||
+                  slotVal.startsWith("data:image/") ||
+                  slotVal.startsWith("/");
+                return (
+                  <div
+                    key={slotIdx}
+                    className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted/40 p-2"
+                  >
+                    <span className="w-20 shrink-0 text-xs font-semibold text-ink">
+                      Image {slotIdx + 1}
+                      {slotIdx === 0 && (
+                        <span className="text-danger"> *</span>
+                      )}
+                    </span>
+                    <Input
+                      placeholder="Paste image URL (https://...)"
+                      containerClassName="flex-1"
+                      value={slotVal.startsWith("data:") ? "(Uploaded image)" : slotVal}
+                      onChange={(e) => {
+                        const next = [...form.images];
+                        next[slotIdx] = e.target.value;
+                        setForm((prev) => ({ ...prev, images: next }));
+                      }}
+                    />
+                    <label className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-muted">
+                      Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 1_500_000) {
+                            notify({
+                              tone: "error",
+                              title: "Image too large",
+                              description: "Please choose an image under 1.5 MB.",
+                            });
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === "string") {
+                              const dataUrl = reader.result;
+                              setForm((prev) => {
+                                const next = [...prev.images];
+                                next[slotIdx] = dataUrl;
+                                return { ...prev, images: next };
+                              });
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                    {hasPreview && (
+                      <img
+                        src={slotVal}
+                        alt={`Slot ${slotIdx + 1}`}
+                        className="h-10 w-10 shrink-0 rounded-lg border border-border object-cover"
+                      />
+                    )}
+                    {slotVal && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = [...form.images];
+                          next[slotIdx] = "";
+                          setForm((prev) => ({ ...prev, images: next }));
+                        }}
+                        className="cursor-pointer px-1.5 text-xs font-bold text-danger"
+                        aria-label={`Clear image ${slotIdx + 1}`}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              Description
+            </label>
+            <textarea
+              rows={3}
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+              placeholder="Describe the product, craftsmanship, and dimensions..."
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+            />
+          </div>
+
+          <Input
+            label="Materials"
+            value={form.materials}
+            onChange={(e) => setForm({ ...form, materials: e.target.value })}
+          />
+          <Input
+            label="Care Instructions"
+            value={form.care}
+            onChange={(e) => setForm({ ...form, care: e.target.value })}
+          />
+          <Input
+            label="Shipping Note"
+            containerClassName="sm:col-span-2"
+            value={form.shippingNote}
+            onChange={(e) =>
+              setForm({ ...form, shippingNote: e.target.value })
+            }
+          />
+
+          <div className="sm:col-span-2 space-y-2 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                Product Options / Variants
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    variants: [
+                      ...prev.variants,
+                      {
+                        name: `Option ${prev.variants.length + 1}`,
+                        sku: `ITEM-${Date.now().toString().slice(-6)}-${prev.variants.length + 1}`,
+                        price: prev.price,
+                        stock: "0",
+                        colorHex: "#8B7355",
+                      },
+                    ],
+                  }))
+                }
+              >
+                + Add Variant
+              </Button>
+            </div>
             {form.variants.map((v, idx) => (
               <div
                 key={v.id ?? idx}
-                className="grid grid-cols-[1fr_1fr_100px] gap-2 items-end"
+                className="grid grid-cols-[1fr_1fr_90px_80px_auto] gap-2 items-end"
               >
                 <Input
-                  label={idx === 0 ? "Variant" : undefined}
+                  label={idx === 0 ? "Option Name" : undefined}
                   value={v.name}
                   onChange={(e) => {
                     const next = [...form.variants];
@@ -571,11 +858,22 @@ export function AdminProductsPage() {
                   }}
                 />
                 <Input
-                  label={idx === 0 ? "SKU" : undefined}
+                  label={idx === 0 ? "Item Code" : undefined}
                   value={v.sku}
                   onChange={(e) => {
                     const next = [...form.variants];
                     next[idx] = { ...v, sku: e.target.value };
+                    setForm({ ...form, variants: next });
+                  }}
+                />
+                <Input
+                  label={idx === 0 ? "Price (₹)" : undefined}
+                  type="number"
+                  min={0}
+                  value={v.price}
+                  onChange={(e) => {
+                    const next = [...form.variants];
+                    next[idx] = { ...v, price: e.target.value };
                     setForm({ ...form, variants: next });
                   }}
                 />
@@ -590,6 +888,20 @@ export function AdminProductsPage() {
                     setForm({ ...form, variants: next });
                   }}
                 />
+                {form.variants.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        variants: prev.variants.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="h-10 cursor-pointer px-2 text-xs font-semibold text-danger underline"
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import type { Prisma } from "@prisma/client";
 import { AppError } from "../lib/errors";
@@ -154,31 +155,60 @@ catalogRouter.post(
   adminOnly,
   validateRequest({ body: productCreateSchema }),
   async (req, res) => {
-    const { variants, id, ...product } = req.body;
+    const { variants, id, images, ...product } = req.body;
     const category = await prisma.category.findUnique({
       where: { id: product.categoryId },
     });
     if (!category) throw new AppError("Category not found", 404, "NOT_FOUND");
 
+    const imageList: string[] =
+      Array.isArray(images) && images.length > 0
+        ? images
+        : product.artwork &&
+            (product.artwork.startsWith("http") ||
+              product.artwork.startsWith("data:image/") ||
+              product.artwork.startsWith("/"))
+          ? [product.artwork]
+          : [];
+
     const created = await prisma.$transaction(async (tx) => {
+      const productId = id || `prod-${randomUUID().slice(0, 8)}`;
       const record = await tx.product.create({
         data: {
-          id: id || undefined,
+          id: productId,
           ...product,
           compareAtPrice: product.compareAtPrice ?? null,
           badge: product.badge ?? null,
+          images:
+            imageList.length > 0
+              ? {
+                  create: imageList.map((src, idx) => ({
+                    id: `${productId}-img-${idx + 1}`,
+                    src,
+                    alt: `${product.name} image ${idx + 1}`,
+                    position: idx,
+                  })),
+                }
+              : undefined,
           variants: {
-            create: variants.map((variant: (typeof variants)[number]) => ({
-              id: variant.id,
-              name: variant.name,
-              colorHex: variant.colorHex,
-              sku: variant.sku,
-              price: variant.price,
-              stock: variant.stock,
-            })),
+            create: variants.map(
+              (variant: (typeof variants)[number], idx: number) => ({
+                id: variant.id || `${productId}-v-${idx + 1}`,
+                name: variant.name,
+                colorHex: variant.colorHex,
+                sku: variant.sku,
+                price: variant.price,
+                stock: variant.stock,
+              }),
+            ),
           },
         },
-        include: { category: true, variants: true, reviews: true, images: true },
+        include: {
+          category: true,
+          variants: true,
+          reviews: true,
+          images: { orderBy: { position: "asc" } },
+        },
       });
       return record;
     });
@@ -199,7 +229,7 @@ catalogRouter.put(
     });
     if (!existing) throw new AppError("Product not found", 404, "NOT_FOUND");
 
-    const { variants, ...product } = req.body;
+    const { variants, images, ...product } = req.body;
     if (product.categoryId) {
       const category = await prisma.category.findUnique({
         where: { id: product.categoryId },
@@ -212,6 +242,21 @@ catalogRouter.put(
         where: { id },
         data: product,
       });
+
+      if (Array.isArray(images)) {
+        await tx.productImage.deleteMany({ where: { productId: id } });
+        if (images.length > 0) {
+          await tx.productImage.createMany({
+            data: images.map((src: string, idx: number) => ({
+              id: `${id}-img-${randomUUID().slice(0, 8)}-${idx + 1}`,
+              productId: id,
+              src,
+              alt: `${product.name ?? existing.name} image ${idx + 1}`,
+              position: idx,
+            })),
+          });
+        }
+      }
 
       if (variants) {
         for (const variant of variants) {
@@ -229,7 +274,11 @@ catalogRouter.put(
             });
           } else {
             await tx.productVariant.create({
-              data: { ...variant, productId: id },
+              data: {
+                id: `${id}-v-${randomUUID().slice(0, 8)}`,
+                ...variant,
+                productId: id,
+              },
             });
           }
         }
@@ -237,7 +286,12 @@ catalogRouter.put(
 
       return tx.product.findUniqueOrThrow({
         where: { id },
-        include: { category: true, variants: true, reviews: true, images: true },
+        include: {
+          category: true,
+          variants: true,
+          reviews: true,
+          images: { orderBy: { position: "asc" } },
+        },
       });
     });
     res.json(serializeProduct(updated));

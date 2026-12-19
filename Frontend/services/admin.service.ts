@@ -52,6 +52,12 @@ export interface AdminProduct {
   subtitle: string;
   artwork: string;
   backdrop: string;
+  images?: Array<{
+    id: string;
+    src: string;
+    alt: string;
+    position: number;
+  }>;
   price: number;
   compareAtPrice?: number;
   badge?: string;

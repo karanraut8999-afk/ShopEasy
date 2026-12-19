@@ -38,7 +38,9 @@ export function WishlistPage() {
             visits.
           </p>
           <Link to="/shop" className="mt-7 inline-block">
-            <Button variant="primary">Explore Objects</Button>
+            <Button variant="primary"
+            className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1">
+              Explore Objects</Button>
           </Link>
         </div>
       ) : (
