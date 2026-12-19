@@ -132,29 +132,31 @@ export function App() {
                             </ProtectedRoute>
                           }
                         />
-                        <Route
-                          path="/admin"
-                          element={
-                            <AdminRoute>
-                              <AdminLayout />
-                            </AdminRoute>
-                          }
-                        >
-                          <Route
-                            path="dashboard"
-                            element={<AdminDashboardPage />}
-                          />
-                          <Route
-                            path="products"
-                            element={<AdminProductsPage />}
-                          />
-                          <Route
-                            path="categories"
-                            element={<AdminCategoriesPage />}
-                          />
-                          <Route path="orders" element={<AdminOrdersPage />} />
-                        </Route>
                         <Route path="*" element={<NotFoundPage />} />
+                      </Route>
+
+                      {/* Standalone Admin shell (no storefront Navbar, Bag, or Footer) */}
+                      <Route
+                        path="/admin"
+                        element={
+                          <AdminRoute>
+                            <AdminLayout />
+                          </AdminRoute>
+                        }
+                      >
+                        <Route
+                          path="dashboard"
+                          element={<AdminDashboardPage />}
+                        />
+                        <Route
+                          path="products"
+                          element={<AdminProductsPage />}
+                        />
+                        <Route
+                          path="categories"
+                          element={<AdminCategoriesPage />}
+                        />
+                        <Route path="orders" element={<AdminOrdersPage />} />
                       </Route>
                     </Routes>
                   </Suspense>

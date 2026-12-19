@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useAuthState } from "@/features/auth/context/AuthContext";
 import type {
   Product,
@@ -49,18 +48,56 @@ const CartStateContext = createContext<CartStateValue | null>(null);
 const CartActionsContext = createContext<CartActionsValue | null>(null);
 
 const LEGACY_CART_STORAGE_KEY = "veloura.cart.items";
-const CART_STORAGE_KEY = "shopeasy.cart.items.paise.v1";
-const PROMO_STORAGE_KEY = "veloura.cart.promo";
+const CART_STORAGE_PREFIX = "shopeasy.cart.items.paise.v1";
+const PROMO_STORAGE_PREFIX = "shopeasy.cart.promo.v1";
+
+function getCartStorageKey(userId?: string | null): string {
+  return userId ? `${CART_STORAGE_PREFIX}.${userId}` : `${CART_STORAGE_PREFIX}.guest`;
+}
+
+function getPromoStorageKey(userId?: string | null): string {
+  return userId ? `${PROMO_STORAGE_PREFIX}.${userId}` : `${PROMO_STORAGE_PREFIX}.guest`;
+}
+
+function deduplicateCartItems(list: CartLineItem[]): CartLineItem[] {
+  const map = new Map<string, CartLineItem>();
+  for (const item of list) {
+    if (!item?.variantId) continue;
+    if (!map.has(item.variantId)) {
+      map.set(item.variantId, item);
+    }
+  }
+  return Array.from(map.values());
+}
+
+function readStoredCart(userId?: string | null): CartLineItem[] {
+  try {
+    const raw = window.localStorage.getItem(getCartStorageKey(userId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? deduplicateCartItems(parsed as CartLineItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function readStoredPromo(userId?: string | null): string {
+  try {
+    return window.localStorage.getItem(getPromoStorageKey(userId)) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuthState();
-  const [items, setItems] = useLocalStorage<CartLineItem[]>(
-    CART_STORAGE_KEY,
-    [],
+  const { isAuthenticated, user } = useAuthState();
+  const activeUserId = isAuthenticated && user?.id ? user.id : null;
+
+  const [items, setItemsState] = useState<CartLineItem[]>(() =>
+    readStoredCart(activeUserId),
   );
-  const [promoCode, setPromoCode] = useLocalStorage<string>(
-    PROMO_STORAGE_KEY,
-    "",
+  const [promoCode, setPromoCodeState] = useState<string>(() =>
+    readStoredPromo(activeUserId),
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [cartReady, setCartReady] = useState(false);
@@ -71,6 +108,38 @@ export function CartProvider({ children }: { children: ReactNode }) {
   promoRef.current = promoCode;
   const authRef = useRef(isAuthenticated);
   authRef.current = isAuthenticated;
+  const userIdRef = useRef<string | null>(activeUserId);
+  userIdRef.current = activeUserId;
+  const prevUserIdRef = useRef<string | null>(activeUserId);
+  const mergedForUserRef = useRef<string | null>(null);
+
+  const setItems = useCallback(
+    (updater: CartLineItem[] | ((prev: CartLineItem[]) => CartLineItem[])) => {
+      setItemsState((prev) => {
+        const nextRaw = typeof updater === "function" ? updater(prev) : updater;
+        const next = deduplicateCartItems(nextRaw);
+        try {
+          window.localStorage.setItem(
+            getCartStorageKey(userIdRef.current),
+            JSON.stringify(next),
+          );
+        } catch {
+          // ignore storage quota errors
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  const setPromoCode = useCallback((code: string) => {
+    setPromoCodeState(code);
+    try {
+      window.localStorage.setItem(getPromoStorageKey(userIdRef.current), code);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -89,13 +158,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [setItems]);
 
-  // Automatically merge guest localStorage cart into server cart upon login/session restore
+  // Handle user login / logout / user-switch isolation & one-time guest merge
   useEffect(() => {
-    if (!isAuthenticated || !cartReady) return;
+    if (!cartReady) return;
+
+    const prevUserId = prevUserIdRef.current;
+    prevUserIdRef.current = activeUserId;
+
+    // Logout: reset in-memory cart immediately and load isolated guest cart
+    if (!activeUserId) {
+      mergedForUserRef.current = null;
+      setItemsState(readStoredCart(null));
+      setPromoCodeState(readStoredPromo(null));
+      return;
+    }
+
+    // Switching between two different authenticated users: load incoming user's cached cart first
+    if (prevUserId && prevUserId !== activeUserId) {
+      mergedForUserRef.current = null;
+      setItemsState(readStoredCart(activeUserId));
+      setPromoCodeState(readStoredPromo(activeUserId));
+    }
+
+    // Prevent double-merge in React StrictMode for the same user session
+    if (mergedForUserRef.current === activeUserId) return;
+    mergedForUserRef.current = activeUserId;
 
     let cancelled = false;
-    const guestItems = itemsRef.current;
-    const guestPromo = promoRef.current;
+    const guestItems = prevUserId === null ? readStoredCart(null) : [];
+    const guestPromo = prevUserId === null ? readStoredPromo(null) : "";
 
     const sync = async () => {
       try {
@@ -113,9 +204,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (!cancelled) {
           setItems(res.items);
           setPromoCode(res.promoCode);
+          if (guestItems.length > 0 || guestPromo) {
+            window.localStorage.removeItem(getCartStorageKey(null));
+            window.localStorage.removeItem(getPromoStorageKey(null));
+          }
         }
       } catch {
-        // Keep current local items if network is temporarily unavailable
+        // Keep current user's local items if network is temporarily unavailable
+        if (!cancelled) {
+          setItemsState(readStoredCart(activeUserId));
+          setPromoCodeState(readStoredPromo(activeUserId));
+        }
       }
     };
 
@@ -123,7 +222,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [cartReady, isAuthenticated, setItems, setPromoCode]);
+  }, [activeUserId, cartReady, setItems, setPromoCode]);
 
   const addItem = useCallback(
     (product: Product, variant: ProductVariant, quantity = 1) => {

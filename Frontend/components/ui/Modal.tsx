@@ -65,7 +65,7 @@ export const Modal = memo(function Modal({
 
       <div
         className={cn(
-          "relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl animate-fade-slide-up",
+          "relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface bg-[#fcfaf7] shadow-2xl animate-fade-slide-up",
           SIZE_CLASSES[size],
         )}
       >

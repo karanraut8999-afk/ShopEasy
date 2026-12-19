@@ -72,7 +72,7 @@ export const Drawer = memo(function Drawer({
       {/* Panel */}
       <div
         className={cn(
-          "relative z-10 flex h-full w-full flex-col border-border bg-canvas/60 text-ink shadow-2xl backdrop-blur-xl",
+          "relative z-10 flex h-full w-full flex-col border-border bg-[#fcfaf7] text-ink shadow-2xl",
           SIZE_CLASSES[size],
           side === "right" ? "ml-auto" : "mr-auto",
         )}

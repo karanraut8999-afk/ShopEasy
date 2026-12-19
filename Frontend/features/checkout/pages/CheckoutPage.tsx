@@ -323,7 +323,8 @@ export function CheckoutPage() {
                 />
 
                 <div className="pt-2 sm:col-span-2">
-                  <Button type="submit" variant="primary" size="lg" fullWidth>
+                  <Button type="submit" variant="primary" size="lg" fullWidth 
+                  className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1">
                     Continue to Delivery
                   </Button>
                 </div>
@@ -397,6 +398,7 @@ export function CheckoutPage() {
                   size="lg"
                   fullWidth
                   onClick={() => setStep(3)}
+                  className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1"
                 >
                   Continue to Payment
                 </Button>
@@ -436,6 +438,7 @@ export function CheckoutPage() {
                   isLoading={isPlacing}
                   loadingText="Placing order..."
                   onClick={handlePlaceOrder}
+                  className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1"
                 >
                   Place Order – Cash on Delivery ·{" "}
                   {formatCurrency(liveTotals.total)}

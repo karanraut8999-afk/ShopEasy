@@ -58,7 +58,8 @@ export function AdminCategoriesPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <Button className="mt-7" onClick={() => void save()}>
+        <Button className="mt-7 hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flex"
+  onClick={() => void save()}>
           {editing ? "Update" : "Add"}
         </Button>
       </div>

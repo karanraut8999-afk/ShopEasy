@@ -219,6 +219,7 @@ export function AccountPage() {
                 type="submit"
                 variant="primary"
                 isLoading={profileForm.isSubmitting}
+                className="hidden h-10 cursor-pointer items-center rounded-xl bg-[#2c4a6e] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#223a57] md:inline-flexmt-1"
               >
                 Save Changes
               </Button>
